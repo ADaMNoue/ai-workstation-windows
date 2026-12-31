@@ -11,10 +11,12 @@ from __future__ import annotations
 import base64
 import atexit
 import copy
+import ctypes
 import json
 import os
 import posixpath
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -83,6 +85,37 @@ VPN_LOCK = threading.RLock()
 CACHE_LOCK = threading.Lock()
 CACHE: dict[str, tuple[float, object]] = {}
 _VPN: dict[str, object] = {"core": None, "proxy": None, "log": None, "proxy_disabled": False}
+_CPU_STATE_LOCK = threading.Lock()
+_CPU_STATE: dict[str, object] = {"prev": None}
+
+if os.name == "nt":
+    from ctypes import wintypes
+
+    class _FILETIME(ctypes.Structure):
+        _fields_ = [("dwLowDateTime", wintypes.DWORD), ("dwHighDateTime", wintypes.DWORD)]
+
+    class _MEMORYSTATUSEX(ctypes.Structure):
+        _fields_ = [
+            ("dwLength", wintypes.DWORD),
+            ("dwMemoryLoad", wintypes.DWORD),
+            ("ullTotalPhys", ctypes.c_ulonglong),
+            ("ullAvailPhys", ctypes.c_ulonglong),
+            ("ullTotalPageFile", ctypes.c_ulonglong),
+            ("ullAvailPageFile", ctypes.c_ulonglong),
+            ("ullTotalVirtual", ctypes.c_ulonglong),
+            ("ullAvailVirtual", ctypes.c_ulonglong),
+            ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+        ]
+
+    class _SYSTEM_POWER_STATUS(ctypes.Structure):
+        _fields_ = [
+            ("ACLineStatus", ctypes.c_ubyte),
+            ("BatteryFlag", ctypes.c_ubyte),
+            ("BatteryLifePercent", ctypes.c_ubyte),
+            ("SystemStatusFlag", ctypes.c_ubyte),
+            ("BatteryLifeTime", ctypes.c_ulong),
+            ("BatteryFullLifeTime", ctypes.c_ulong),
+        ]
 
 
 def log_line(message: str) -> None:
@@ -1006,6 +1039,128 @@ atexit.register(stop_vpn)
 
 
 # --------------------------------------------------------------------------
+# Свои виджеты: системные показатели Windows и открытие ярлыков
+# --------------------------------------------------------------------------
+
+def _filetime_to_int(value) -> int:
+    return (int(value.dwHighDateTime) << 32) + int(value.dwLowDateTime)
+
+
+def _read_system_times() -> tuple[int, int, int]:
+    idle = _FILETIME()
+    kernel = _FILETIME()
+    user = _FILETIME()
+    if not ctypes.windll.kernel32.GetSystemTimes(ctypes.byref(idle), ctypes.byref(kernel), ctypes.byref(user)):
+        raise OSError("GetSystemTimes failed")
+    return _filetime_to_int(idle), _filetime_to_int(kernel), _filetime_to_int(user)
+
+
+def system_metrics() -> dict:
+    """Показатели Windows для пользовательских виджетов (без сторонних библиотек)."""
+    result = {
+        "ok": True,
+        "cpuPercent": 0.0,
+        "memory": {"total": 0, "available": 0, "usedPercent": 0.0},
+        "disk": {"drive": "C:", "total": 0, "free": 0, "usedPercent": 0.0},
+        "battery": {"present": False, "percent": None, "ac": True},
+    }
+    if os.name != "nt":
+        try:
+            usage = shutil.disk_usage(os.path.abspath(os.sep))
+            result["disk"] = {
+                "drive": os.path.abspath(os.sep),
+                "total": int(usage.total),
+                "free": int(usage.free),
+                "usedPercent": round((usage.total - usage.free) * 100.0 / usage.total, 1) if usage.total else 0.0,
+            }
+        except Exception:
+            pass
+        return result
+    try:
+        with _CPU_STATE_LOCK:
+            current = _read_system_times()
+            previous = _CPU_STATE.get("prev")
+            if previous is None:
+                time.sleep(0.12)
+                later = _read_system_times()
+                earlier = current
+            else:
+                earlier = previous
+                later = current
+            _CPU_STATE["prev"] = later
+            idle_delta = later[0] - earlier[0]
+            total_delta = (later[1] - earlier[1]) + (later[2] - earlier[2])
+            cpu = 0.0 if total_delta <= 0 else max(0.0, min(100.0, (1.0 - idle_delta / float(total_delta)) * 100.0))
+        result["cpuPercent"] = round(cpu, 1)
+    except Exception as exc:
+        log_line(f"system metrics cpu failed: {exc}")
+    try:
+        memory = _MEMORYSTATUSEX()
+        memory.dwLength = ctypes.sizeof(memory)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(memory)):
+            total = int(memory.ullTotalPhys)
+            available = int(memory.ullAvailPhys)
+            result["memory"] = {
+                "total": total,
+                "available": available,
+                "usedPercent": round((total - available) * 100.0 / total, 1) if total else 0.0,
+            }
+    except Exception as exc:
+        log_line(f"system metrics memory failed: {exc}")
+    try:
+        drive = os.environ.get("SystemDrive", "C:")
+        if not drive.endswith("\\"):
+            drive += "\\"
+        usage = shutil.disk_usage(drive)
+        result["disk"] = {
+            "drive": drive.rstrip("\\"),
+            "total": int(usage.total),
+            "free": int(usage.free),
+            "usedPercent": round((usage.total - usage.free) * 100.0 / usage.total, 1) if usage.total else 0.0,
+        }
+    except Exception as exc:
+        log_line(f"system metrics disk failed: {exc}")
+    try:
+        power = _SYSTEM_POWER_STATUS()
+        if ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(power)):
+            percent = int(power.BatteryLifePercent)
+            battery_flag = int(power.BatteryFlag)
+            present = battery_flag != 128 and percent != 255
+            result["battery"] = {
+                "present": present,
+                "percent": percent if present else None,
+                "ac": int(power.ACLineStatus) == 1,
+            }
+    except Exception as exc:
+        log_line(f"system metrics battery failed: {exc}")
+    return result
+
+
+def open_widget_target(target) -> dict:
+    if not isinstance(target, str):
+        raise ValueError("Некорректная цель виджета.")
+    target = target.strip()
+    if not target:
+        raise ValueError("Не указан файл, папка или ссылка.")
+    if len(target) > 1000:
+        raise ValueError("Слишком длинный путь или ссылка.")
+    if re.match(r"^(https?://|mailto:)", target, re.IGNORECASE):
+        if not webbrowser.open(target):
+            raise RuntimeError("Не удалось открыть ссылку в браузере по умолчанию.")
+        return {"ok": True, "kind": "url"}
+    path = os.path.expandvars(os.path.expanduser(target))
+    if not os.path.exists(path):
+        raise ValueError(f"Не найдено: {path}")
+    if not hasattr(os, "startfile"):
+        raise RuntimeError("Открытие файлов и программ поддерживается только в Windows.")
+    try:
+        os.startfile(path)  # type: ignore[attr-defined]
+    except OSError as exc:
+        raise RuntimeError(f"Не удалось открыть «{path}»: {exc}")
+    return {"ok": True, "kind": "path"}
+
+
+# --------------------------------------------------------------------------
 # HTTP-сервер
 # --------------------------------------------------------------------------
 
@@ -1137,6 +1292,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, vpn_status())
             if path == "/api/vpn/config":
                 return self._json(200, vpn_public_config())
+            if path == "/api/system":
+                return self._json(200, system_metrics())
             if path == "/api/conversations":
                 store = load_store()
                 return self._json(200, {"conversations": sorted_summaries(store)})
@@ -1280,6 +1437,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/vpn/config":
                 data = self._read_json()
                 return self._json(200, update_workvpn_settings(data))
+            if path == "/api/widgets/open":
+                data = self._read_json()
+                return self._json(200, open_widget_target(data.get("target")))
             return self._json(404, {"error": "Неизвестный метод API"})
         except ValueError as exc:
             return self._json(400, {"error": str(exc)})

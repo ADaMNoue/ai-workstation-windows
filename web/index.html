@@ -140,38 +140,45 @@
         </section>
 
         <aside class="widgets" id="widgetsPanel" aria-label="Виджеты">
-          <section class="widget-card finance-card" id="financeCard">
+          <section class="widget-card finance-card" id="financeCard" data-widget-id="finance">
             <div class="widget-head">
               <span class="widget-title">Баланс и расходы</span>
               <button class="widget-refresh" id="financeRefresh" type="button" title="Обновить баланс, курс и расходы" aria-label="Обновить баланс и расходы">
                 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </button>
             </div>
-            <div class="finance-balance" id="financeBalance">—</div>
-            <div class="finance-rate" id="financeRate">Курс CNY → RUB загружается…</div>
-            <div class="finance-spend">
-              <div class="finance-spend-item" title="Расход за последние 24 часа">
-                <span class="finance-period">За сутки</span>
-                <strong class="finance-amount" id="spendDay">—</strong>
+            <div class="widget-body">
+              <div class="finance-balance" id="financeBalance">—</div>
+              <div class="finance-rate" id="financeRate">Курс CNY → RUB загружается…</div>
+              <div class="finance-spend">
+                <div class="finance-spend-item" title="Расход за последние 24 часа">
+                  <span class="finance-period">За сутки</span>
+                  <strong class="finance-amount" id="spendDay">—</strong>
+                </div>
+                <div class="finance-spend-item" title="Расход за последние 7 дней">
+                  <span class="finance-period">За неделю</span>
+                  <strong class="finance-amount" id="spendWeek">—</strong>
+                </div>
+                <div class="finance-spend-item" title="Расход за последние 30 дней">
+                  <span class="finance-period">За месяц</span>
+                  <strong class="finance-amount" id="spendMonth">—</strong>
+                </div>
               </div>
-              <div class="finance-spend-item" title="Расход за последние 7 дней">
-                <span class="finance-period">За неделю</span>
-                <strong class="finance-amount" id="spendWeek">—</strong>
-              </div>
-              <div class="finance-spend-item" title="Расход за последние 30 дней">
-                <span class="finance-period">За месяц</span>
-                <strong class="finance-amount" id="spendMonth">—</strong>
-              </div>
+              <div class="finance-note" id="financeNote">Расход считается по истории баланса</div>
             </div>
-            <div class="finance-note" id="financeNote">Расход считается по истории баланса</div>
           </section>
 
-          <section class="widget-card clock-card">
-            <div class="clock-time" id="clockTime">00:00:00</div>
-            <div class="clock-date" id="clockDate">—</div>
+          <section class="widget-card clock-card" data-widget-id="clock">
+            <div class="widget-head">
+              <span class="widget-title">Время</span>
+            </div>
+            <div class="widget-body">
+              <div class="clock-time" id="clockTime">00:00:00</div>
+              <div class="clock-date" id="clockDate">—</div>
+            </div>
           </section>
 
-          <section class="widget-card weather-card">
+          <section class="widget-card weather-card" data-widget-id="weather">
             <div class="widget-head">
               <span class="widget-title">Погода</span>
               <span class="widget-sub" id="weatherCity">Екатеринбург</span>
@@ -179,23 +186,27 @@
                 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </button>
             </div>
-            <div class="weather-body" id="weatherBody"><div class="widget-skeleton">Загрузка…</div></div>
+            <div class="widget-body">
+              <div class="weather-body" id="weatherBody"><div class="widget-skeleton">Загрузка…</div></div>
+            </div>
           </section>
 
-          <section class="widget-card tasks-card">
+          <section class="widget-card tasks-card" data-widget-id="tasks">
             <div class="widget-head">
               <span class="widget-title">Дела</span>
               <span class="widget-sub" id="tasksDateLabel"></span>
             </div>
-            <div class="tasks-days" id="tasksDays"></div>
-            <div class="tasks-list" id="tasksList"></div>
-            <form class="task-add" id="taskForm" autocomplete="off">
-              <input id="taskInput" type="text" maxlength="120" placeholder="Добавить дело…" aria-label="Новое дело">
-              <button type="submit" title="Добавить" aria-label="Добавить">+</button>
-            </form>
+            <div class="widget-body">
+              <div class="tasks-days" id="tasksDays"></div>
+              <div class="tasks-list" id="tasksList"></div>
+              <form class="task-add" id="taskForm" autocomplete="off">
+                <input id="taskInput" type="text" maxlength="120" placeholder="Добавить дело…" aria-label="Новое дело">
+                <button type="submit" title="Добавить" aria-label="Добавить">+</button>
+              </form>
+            </div>
           </section>
 
-          <section class="widget-card crypto-card">
+          <section class="widget-card crypto-card" data-widget-id="crypto">
             <div class="widget-head">
               <span class="widget-title">Крипто-график</span>
               <div class="crypto-controls">
@@ -214,13 +225,22 @@
                 </select>
               </div>
             </div>
-            <div class="crypto-price-row">
-              <span class="crypto-price" id="cryptoPrice">—</span>
-              <span class="crypto-change" id="cryptoChange"></span>
+            <div class="widget-body">
+              <div class="crypto-price-row">
+                <span class="crypto-price" id="cryptoPrice">—</span>
+                <span class="crypto-change" id="cryptoChange"></span>
+              </div>
+              <div class="crypto-chart-wrap"><canvas id="cryptoCanvas" aria-label="График курса"></canvas></div>
+              <div class="crypto-error" id="cryptoError" hidden></div>
             </div>
-            <div class="crypto-chart-wrap"><canvas id="cryptoCanvas" aria-label="График курса"></canvas></div>
-            <div class="crypto-error" id="cryptoError" hidden></div>
           </section>
+
+          <div class="widget-add-zone" id="widgetAddZone">
+            <button class="widget-add-btn" id="widgetAddBtn" type="button" title="Добавить свой виджет" aria-label="Добавить свой виджет">
+              <span class="widget-add-plus" aria-hidden="true">+</span>
+              <span class="widget-add-label">Добавить виджет</span>
+            </button>
+          </div>
         </aside>
       </div>
     </main>
@@ -366,6 +386,67 @@
       <div class="modal-foot">
         <button class="btn ghost" id="settingsCancelBtn" type="button">Отмена</button>
         <button class="btn primary" id="saveSettingsBtn" type="button">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Свой виджет -->
+  <div class="modal-backdrop" id="widgetModal" hidden>
+    <div class="modal widget-modal" role="dialog" aria-modal="true" aria-labelledby="widgetModalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="widgetModalTitle">Свой виджет</h2>
+          <p>Добавьте виджет на стандартных возможностях Windows</p>
+        </div>
+        <button class="icon-btn" id="widgetModalClose" type="button" title="Закрыть" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>Название виджета</span>
+          <input id="cwName" class="input" type="text" maxlength="60" placeholder="Например: Блокнот или Загрузка ЦП" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Тип виджета</span>
+          <select id="cwType" class="input">
+            <option value="shortcut">Ярлык Windows — программа, файл, папка или ссылка</option>
+            <option value="note">Заметка</option>
+            <option value="system">Системный показатель Windows</option>
+          </select>
+        </label>
+        <div id="cwShortcutFields" class="cw-fields">
+          <label class="field">
+            <span>Что открывать</span>
+            <input id="cwTarget" class="input" type="text" maxlength="600" placeholder="C:\Program Files\...\app.exe, папка или https://..." autocomplete="off" spellcheck="false">
+          </label>
+          <div class="cw-pick-row">
+            <button class="btn ghost small" id="cwPickFile" type="button">Выбрать файл…</button>
+            <button class="btn ghost small" id="cwPickFolder" type="button">Выбрать папку…</button>
+          </div>
+          <div class="field-hint">Программы, документы, папки и ссылки открываются стандартными средствами Windows. Для ссылки вставьте адрес вручную (http://, https:// или mailto:).</div>
+        </div>
+        <div id="cwNoteFields" class="cw-fields" hidden>
+          <label class="field">
+            <span>Текст заметки</span>
+            <textarea id="cwNoteText" class="input textarea" rows="5" maxlength="4000" placeholder="Текст, который будет виден в виджете"></textarea>
+          </label>
+        </div>
+        <div id="cwSystemFields" class="cw-fields" hidden>
+          <label class="field">
+            <span>Показатель</span>
+            <select id="cwMetric" class="input">
+              <option value="cpu">Загрузка процессора</option>
+              <option value="ram">Использование оперативной памяти</option>
+              <option value="disk">Свободное место на диске C:</option>
+              <option value="battery">Заряд батареи</option>
+            </select>
+          </label>
+          <div class="field-hint">Значения берутся из стандартных API Windows и обновляются автоматически.</div>
+        </div>
+        <div class="field-hint cw-footer-hint">У каждого виджета есть кнопка сворачивания в строку и кнопки перемещения ↑/↓. Порядок и свёрнутость сохраняются, в том числе для новых виджетов.</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn ghost" id="widgetCancelBtn" type="button">Отмена</button>
+        <button class="btn primary" id="widgetSaveBtn" type="button">Добавить</button>
       </div>
     </div>
   </div>
