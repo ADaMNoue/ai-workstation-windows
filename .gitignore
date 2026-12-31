@@ -1,0 +1,25 @@
+# Пользовательские данные: настройки (включая API-ключ), темы, логи
+data/
+
+# Служебные файлы Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Временные файлы и журналы
+*.tmp
+*.log
+
+# Сборочные артефакты и крупные компоненты (они входят в релизный ZIP, но не в git)
+runtime/
+redist/*.exe
+redist/*.msi
+AI Work Station.exe
+AI WorkStation.exe
+Установить AI WorkStation.exe
+AIWorkStationSetup*.exe
+*.zip
+*.lnk
+
+# Токены и локальные секреты
+.github_token.txt

@@ -1,0 +1,1 @@
+{"logLevel":"error","proxies":[{"appNames":["C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe","C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\CEF\\NVIDIA App.exe"],"socks5ProxyEndpoint":"127.0.0.1:1080","supportedProtocols":["TCP","UDP"]}],"excludes":["ciadpi"]}

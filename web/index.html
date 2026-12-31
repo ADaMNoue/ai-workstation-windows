@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>AI WorkStation</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Темы общения">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true"><span></span><span></span></div>
+        <div class="brand-text">
+          <div class="brand-name">AI WorkStation</div>
+          <div class="brand-sub">Windows Edition</div>
+        </div>
+        <span class="brand-pill">v0.0.1b</span>
+      </div>
+
+      <button class="new-chat-btn" id="newChatBtn" type="button">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        Новая тема
+      </button>
+
+      <div class="side-search">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.2 15.2 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <input id="searchInput" type="search" placeholder="Поиск тем…" autocomplete="off" aria-label="Поиск тем">
+      </div>
+
+      <div class="side-caption">Темы общения</div>
+      <div class="conv-list" id="conversationList">
+        <div class="side-empty">Загрузка тем…</div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="footer-btn" id="settingsBtn" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          Настройки
+        </button>
+        <div class="about-mini">Автор: Adam Noue · <a href="https://github.com/ADaMNoue/ai-workstation-windows" target="_blank" rel="noopener">GitHub</a></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn menu-btn" id="menuBtn" type="button" title="Темы" aria-label="Показать темы">
+            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <div class="topbar-titles">
+            <div class="chat-title" id="chatTitle">ОБЩАЯ</div>
+            <div class="chat-subtitle" id="chatSubtitle">DeepSeek API</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="icon-btn chat-shot-btn" id="chatShotBtn" type="button" title="Сделать скриншот чата" aria-label="Сделать скриншот чата">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="13" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          </button>
+          <button class="icon-btn vpn-btn" id="vpnBtn" type="button" title="WorkSvpn — включить VPN" aria-label="WorkSvpn VPN" aria-pressed="false">
+            Vpn
+          </button>
+          <button class="balance-pill" id="balancePill" type="button" title="Баланс DeepSeek API">
+            <span class="balance-dot"></span>
+            <span id="balanceText">Баланс: —</span>
+          </button>
+          <label class="model-picker">
+            <span class="model-label">Модель</span>
+            <select id="modelSelect" aria-label="Модель"></select>
+          </label>
+          <button class="icon-btn" id="widgetsToggle" type="button" title="Показать или скрыть виджеты" aria-label="Виджеты">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="4" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          </button>
+          <button class="icon-btn" id="themeToggle" type="button" title="Сменить тему" aria-label="Сменить тему">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.2 14.2A8.3 8.3 0 0 1 9.8 3.8a8.4 8.4 0 1 0 10.4 10.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="icon-btn" id="settingsBtnTop" type="button" title="Настройки" aria-label="Настройки">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <section class="chat-pane">
+          <div class="chat-split" id="chatSplit">
+            <section class="chat-half assistant-half" aria-label="Ответы AI WorkStation">
+              <div class="half-head">
+                <span class="half-title">
+                  <span class="half-logo" aria-hidden="true"><span></span><span></span></span>
+                  AI WorkStation · ответы
+                </span>
+                <span class="half-hint">размышления, код и ответы модели</span>
+              </div>
+              <div class="half-scroll" id="messagesWrap">
+                <div class="messages half-list" id="messages"></div>
+              </div>
+            </section>
+
+            <div class="split-divider" aria-hidden="true">
+              <span class="split-line"></span>
+              <span class="split-grip"><i></i><i></i><i></i></span>
+              <span class="split-line"></span>
+            </div>
+
+            <section class="chat-half user-half" aria-label="Ваши вопросы">
+              <div class="half-head">
+                <span class="half-title">Ваши вопросы</span>
+                <span class="half-hint">ваши сообщения и вложения</span>
+              </div>
+              <div class="half-scroll" id="userScroll">
+                <div class="messages half-list" id="userMessages"></div>
+              </div>
+            </section>
+          </div>
+
+          <div class="composer-area">
+            <div class="attachments" id="attachments" hidden></div>
+            <div class="composer" id="composerBox">
+              <button class="attach-btn" id="attachBtn" type="button" title="Прикрепить изображение" aria-label="Прикрепить изображение">
+                <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.8 1.8 0 0 1-2.5-2.5l7.8-7.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+              <textarea id="input" rows="1" placeholder="Напишите сообщение…" aria-label="Сообщение"></textarea>
+              <button class="send-btn" id="sendBtn" type="button" title="Отправить (Enter)" aria-label="Отправить">
+                <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4.5 12 20 4.5 15 20l-3.2-6.3L4.5 12Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="stop-btn" id="stopBtn" type="button" title="Остановить ответ" aria-label="Остановить ответ" hidden>
+                <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.4" fill="currentColor"/></svg>
+              </button>
+            </div>
+            <div class="composer-foot">
+              <span>Enter — отправить · Shift+Enter — новая строка</span>
+              <span id="composerModel"></span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="widgets" id="widgetsPanel" aria-label="Виджеты">
+          <section class="widget-card finance-card" id="financeCard">
+            <div class="widget-head">
+              <span class="widget-title">Баланс и расходы</span>
+              <button class="widget-refresh" id="financeRefresh" type="button" title="Обновить баланс, курс и расходы" aria-label="Обновить баланс и расходы">
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="finance-balance" id="financeBalance">—</div>
+            <div class="finance-rate" id="financeRate">Курс CNY → RUB загружается…</div>
+            <div class="finance-spend">
+              <div class="finance-spend-item" title="Расход за последние 24 часа">
+                <span class="finance-period">За сутки</span>
+                <strong class="finance-amount" id="spendDay">—</strong>
+              </div>
+              <div class="finance-spend-item" title="Расход за последние 7 дней">
+                <span class="finance-period">За неделю</span>
+                <strong class="finance-amount" id="spendWeek">—</strong>
+              </div>
+              <div class="finance-spend-item" title="Расход за последние 30 дней">
+                <span class="finance-period">За месяц</span>
+                <strong class="finance-amount" id="spendMonth">—</strong>
+              </div>
+            </div>
+            <div class="finance-note" id="financeNote">Расход считается по истории баланса</div>
+          </section>
+
+          <section class="widget-card clock-card">
+            <div class="clock-time" id="clockTime">00:00:00</div>
+            <div class="clock-date" id="clockDate">—</div>
+          </section>
+
+          <section class="widget-card weather-card">
+            <div class="widget-head">
+              <span class="widget-title">Погода</span>
+              <span class="widget-sub" id="weatherCity">Екатеринбург</span>
+              <button class="widget-refresh" id="weatherRefresh" type="button" title="Обновить погоду" aria-label="Обновить погоду">
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="weather-body" id="weatherBody"><div class="widget-skeleton">Загрузка…</div></div>
+          </section>
+
+          <section class="widget-card tasks-card">
+            <div class="widget-head">
+              <span class="widget-title">Дела</span>
+              <span class="widget-sub" id="tasksDateLabel"></span>
+            </div>
+            <div class="tasks-days" id="tasksDays"></div>
+            <div class="tasks-list" id="tasksList"></div>
+            <form class="task-add" id="taskForm" autocomplete="off">
+              <input id="taskInput" type="text" maxlength="120" placeholder="Добавить дело…" aria-label="Новое дело">
+              <button type="submit" title="Добавить" aria-label="Добавить">+</button>
+            </form>
+          </section>
+
+          <section class="widget-card crypto-card">
+            <div class="widget-head">
+              <span class="widget-title">Крипто-график</span>
+              <div class="crypto-controls">
+                <select id="cryptoSymbol" aria-label="Крипто-пара">
+                  <option value="LUNCUSDT">LUNC/USDT</option>
+                  <option value="BTCUSDT">BTC/USDT</option>
+                  <option value="ETHUSDT">ETH/USDT</option>
+                  <option value="SOLUSDT">SOL/USDT</option>
+                  <option value="DOGEUSDT">DOGE/USDT</option>
+                </select>
+                <select id="cryptoInterval" aria-label="Интервал">
+                  <option value="1h">1ч</option>
+                  <option value="4h">4ч</option>
+                  <option value="1d">1д</option>
+                  <option value="1w">1н</option>
+                </select>
+              </div>
+            </div>
+            <div class="crypto-price-row">
+              <span class="crypto-price" id="cryptoPrice">—</span>
+              <span class="crypto-change" id="cryptoChange"></span>
+            </div>
+            <div class="crypto-chart-wrap"><canvas id="cryptoCanvas" aria-label="График курса"></canvas></div>
+            <div class="crypto-error" id="cryptoError" hidden></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Настройки -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="settingsTitle">Настройки</h2>
+          <p>Подключение к ИИ, виджеты и оформление</p>
+        </div>
+        <button class="icon-btn" id="settingsClose" type="button" title="Закрыть" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body">
+        <section class="settings-section">
+          <h3>Подключение</h3>
+          <div class="form-grid two-col">
+            <label class="field">
+              <span>Провайдер</span>
+              <select id="setProvider" class="input">
+                <option value="deepseek">DeepSeek API</option>
+                <option value="openai">OpenAI-совместимый API</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Модель</span>
+              <div class="input-with-btn">
+                <input id="setModel" class="input" type="text" list="modelOptions" placeholder="например deepseek-flash" autocomplete="off">
+                <datalist id="modelOptions"></datalist>
+                <button class="btn ghost small" id="loadModelsBtn" type="button" title="Получить список моделей у провайдера">Список</button>
+              </div>
+            </label>
+          </div>
+          <label class="field">
+            <span>Базовый URL API</span>
+            <input id="setBaseUrl" class="input" type="url" placeholder="https://api.deepseek.com" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>API-ключ</span>
+            <input id="setApiKey" class="input" type="password" placeholder="Введите ключ API" autocomplete="new-password">
+            <div class="field-hint-row">
+              <span class="field-hint" id="keyHint">Ключ не задан.</span>
+              <button class="link-btn danger" id="forgetKeyBtn" type="button" hidden>Забыть сохранённый ключ</button>
+            </div>
+          </label>
+          <div class="test-row">
+            <button class="btn ghost" id="testConnBtn" type="button">Проверить подключение</button>
+            <span class="test-status" id="testStatus"></span>
+          </div>
+          <div class="field-hint">
+            Ключ, введённый здесь, сохраняется только на этом компьютере — в файле <code>data\config.json</code> рядом с программой (в открытом виде). Ключ из DeepSeek Harness или переменной окружения не копируется. Для DeepSeek:
+            <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com</a>.
+            Если ключ уже есть в DeepSeek Harness, приложение само подхватит его — вводить его заново не нужно.
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3>Виджеты и оформление</h3>
+          <div class="form-grid two-col">
+            <label class="field">
+              <span>Город для погоды</span>
+              <input id="setCity" class="input" type="text" maxlength="80" placeholder="Екатеринбург" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>Размер текста чата</span>
+              <select id="setFontSize" class="input">
+                <option value="14">14 px — компактный</option>
+                <option value="15">15 px</option>
+                <option value="15.5">15,5 px — обычный</option>
+                <option value="16">16 px</option>
+                <option value="17">17 px</option>
+                <option value="18">18 px — крупный</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-grid two-col">
+            <label class="field">
+              <span>Тема оформления</span>
+              <select id="setTheme" class="input">
+                <option value="dark">Тёмная</option>
+                <option value="light">Светлая</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Виджеты справа</span>
+              <select id="setWidgets" class="input">
+                <option value="1">Показывать</option>
+                <option value="0">Скрыть</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>Системный промпт <em>(необязательно)</em></span>
+            <textarea id="setSystemPrompt" class="input textarea" rows="3" maxlength="6000" placeholder="Например: отвечай кратко и по-русски. Оставьте пустым для стандартного поведения."></textarea>
+          </label>
+        </section>
+
+        <section class="settings-section">
+          <h3>Скриншоты чата</h3>
+          <label class="field">
+            <span>Папка для сохранения</span>
+            <div class="input-with-btn">
+              <input id="setShotDir" class="input" type="text" placeholder="Изображения (по умолчанию)" autocomplete="off" spellcheck="false">
+              <button class="btn ghost small" id="shotDirBrowseBtn" type="button" title="Выбрать папку для скриншотов">Обзор…</button>
+            </div>
+            <div class="field-hint">Кнопка с фотоаппаратом сохраняет PNG в эту папку. Если оставить поле пустым или папка недоступна, используется стандартная папка «Изображения». В обычном браузере скриншоты недоступны.</div>
+          </label>
+        </section>
+
+        <section class="settings-section">
+          <h3>WorkSvpn (встроенный VPN)</h3>
+          <label class="field">
+            <span>Приложения, для которых работает VPN <em>(по одному пути в строке)</em></span>
+            <textarea id="setVpnApps" class="input textarea" rows="4" maxlength="8000" spellcheck="false" placeholder="C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe"></textarea>
+          </label>
+          <label class="field">
+            <span>Аргументы ядра ByeDPI <em>(для опытных пользователей)</em></span>
+            <input id="setVpnArgs" class="input" type="text" maxlength="1500" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="field-hint">Полные пути к .exe (по одному в строке) или имена процессов, трафик которых перенаправляется через SOCKS5 WorkSvpn. Изменения применяются сразу: если VPN включён, он будет перезапущен. Неподдерживаемый флаг <code>-S</code> удаляется автоматически; настройки VPN хранятся в папке <code>WorkSvpn</code>.</div>
+        </section>
+
+        <section class="settings-section about-section">
+          <h3>О программе</h3>
+          <div class="about-row">
+            <div class="about-text">
+              <strong>AI WorkStation для Windows · версия 0.0.1b</strong>
+              <p>Настольное приложение с собственным окном (WebView2). Работает напрямую с DeepSeek API и совместимыми сервисами, без установки Python, Node.js и OpenCode — портативный Python уже в комплекте.</p>
+              <p>Автор идеи и оригинального проекта — Adam Noue (<a href="https://github.com/ADaMNoue/ai-workstation-windows" target="_blank" rel="noopener">ADaMNoue</a>).</p>
+              <p><a href="https://www.donationalerts.com/r/adamnoue" target="_blank" rel="noopener">Поддержать проект (DonationAlerts)</a></p>
+            </div>
+            <a class="about-qr" href="https://www.donationalerts.com/r/adamnoue" target="_blank" rel="noopener" title="DonationAlerts QR">
+              <img src="/donationalerts-qr.png" alt="QR-код DonationAlerts">
+            </a>
+          </div>
+          <div class="about-actions">
+            <button class="btn danger ghost" id="shutdownBtn" type="button" title="Остановить локальный сервер AI WorkStation">Завершить работу приложения</button>
+          </div>
+        </section>
+      </div>
+      <div class="modal-foot">
+        <button class="btn ghost" id="settingsCancelBtn" type="button">Отмена</button>
+        <button class="btn primary" id="saveSettingsBtn" type="button">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
