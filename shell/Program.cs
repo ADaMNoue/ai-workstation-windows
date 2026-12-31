@@ -57,6 +57,7 @@ namespace AIWorkStationNative
         private bool shuttingDown;
         private bool initialLoadFinished;
         private bool captureInProgress;
+        private bool lastMaximized;
 
         private static void NativeLog(string message)
         {
@@ -86,6 +87,20 @@ namespace AIWorkStationNative
             Height = windowHeight;
             MinimumSize = new Size(1024, 680);
             StartPosition = FormStartPosition.CenterScreen;
+            Rectangle savedBounds;
+            bool savedMaximized;
+            if (TryLoadWindowState(out savedBounds, out savedMaximized))
+            {
+                StartPosition = FormStartPosition.Manual;
+                Bounds = savedBounds;
+                if (savedMaximized) WindowState = FormWindowState.Maximized;
+                lastMaximized = savedMaximized;
+            }
+            Resize += delegate
+            {
+                if (WindowState == FormWindowState.Maximized) lastMaximized = true;
+                else if (WindowState == FormWindowState.Normal) lastMaximized = false;
+            };
             BackColor = BgColor;
             ForeColor = TextColor;
             Font = new Font("Segoe UI", 10F);
@@ -109,6 +124,97 @@ namespace AIWorkStationNative
 
             Shown += OnShown;
             FormClosing += OnFormClosing;
+        }
+
+        private string WindowStatePath
+        {
+            get { return Path.Combine(appDir, "data", "window-state.txt"); }
+        }
+
+        private bool TryLoadWindowState(out Rectangle bounds, out bool maximized)
+        {
+            bounds = Rectangle.Empty;
+            maximized = false;
+            try
+            {
+                string path = WindowStatePath;
+                if (!File.Exists(path)) return false;
+                int x = 0, y = 0, width = 0, height = 0;
+                bool haveX = false, haveY = false, haveWidth = false, haveHeight = false, haveMaximized = false;
+                foreach (string rawLine in File.ReadAllLines(path, Encoding.UTF8))
+                {
+                    string line = rawLine.Trim();
+                    int eq = line.IndexOf('=');
+                    if (eq <= 0) continue;
+                    string key = line.Substring(0, eq).Trim();
+                    string value = line.Substring(eq + 1).Trim();
+                    int number;
+                    if (key == "x" && int.TryParse(value, out number)) { x = number; haveX = true; }
+                    else if (key == "y" && int.TryParse(value, out number)) { y = number; haveY = true; }
+                    else if (key == "width" && int.TryParse(value, out number)) { width = number; haveWidth = true; }
+                    else if (key == "height" && int.TryParse(value, out number)) { height = number; haveHeight = true; }
+                    else if (key == "maximized") { maximized = value == "1" || value.Equals("true", StringComparison.OrdinalIgnoreCase); haveMaximized = true; }
+                }
+                if (!(haveX && haveY && haveWidth && haveHeight && haveMaximized)) return false;
+                if (width < MinimumSize.Width || height < MinimumSize.Height) return false;
+                Rectangle candidate = new Rectangle(x, y, width, height);
+                bool visible = false;
+                foreach (Screen screen in Screen.AllScreens)
+                {
+                    Rectangle intersection = Rectangle.Intersect(screen.WorkingArea, candidate);
+                    if (intersection.Width >= 120 && intersection.Height >= 80)
+                    {
+                        visible = true;
+                        break;
+                    }
+                }
+                if (!visible) return false;
+                bounds = candidate;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                NativeLog("Window state load failed: " + ex.Message);
+                return false;
+            }
+        }
+
+        private void SaveWindowState()
+        {
+            try
+            {
+                Rectangle bounds;
+                bool maximized;
+                if (WindowState == FormWindowState.Maximized)
+                {
+                    bounds = RestoreBounds;
+                    maximized = true;
+                }
+                else if (WindowState == FormWindowState.Minimized)
+                {
+                    bounds = RestoreBounds;
+                    maximized = lastMaximized;
+                }
+                else
+                {
+                    bounds = Bounds;
+                    maximized = false;
+                }
+                if (bounds.Width <= 0 || bounds.Height <= 0) return;
+                string directory = Path.Combine(appDir, "data");
+                Directory.CreateDirectory(directory);
+                StringBuilder text = new StringBuilder();
+                text.AppendLine("x=" + bounds.X);
+                text.AppendLine("y=" + bounds.Y);
+                text.AppendLine("width=" + bounds.Width);
+                text.AppendLine("height=" + bounds.Height);
+                text.AppendLine("maximized=" + (maximized ? "1" : "0"));
+                File.WriteAllText(WindowStatePath, text.ToString(), new UTF8Encoding(false));
+            }
+            catch (Exception ex)
+            {
+                NativeLog("Window state save failed: " + ex.Message);
+            }
         }
 
         private static string HttpGetText(string url, int timeoutMs)
@@ -469,6 +575,16 @@ namespace AIWorkStationNative
                 PickShotFolder();
                 return;
             }
+            if (message == "aiw-pick-widget-folder")
+            {
+                PickWidgetFolder();
+                return;
+            }
+            if (message == "aiw-pick-file")
+            {
+                PickWidgetFile();
+                return;
+            }
             if (!message.StartsWith("aiw-chat-shot|", StringComparison.Ordinal)) return;
             string[] parts = message.Split('|');
             if (parts.Length != 7 && parts.Length != 8)
@@ -532,6 +648,59 @@ namespace AIWorkStationNative
             {
                 NativeLog("Folder picker failed: " + ex.ToString());
                 SendClientMessage("aiw-pick-folder:error|Не удалось открыть выбор папки");
+            }
+        }
+
+        private void PickWidgetFolder()
+        {
+            try
+            {
+                using (FolderBrowserDialog dialog = new FolderBrowserDialog())
+                {
+                    dialog.Description = "Выберите папку для виджета";
+                    dialog.ShowNewFolderButton = true;
+                    if (dialog.ShowDialog(this) == DialogResult.OK && !string.IsNullOrEmpty(dialog.SelectedPath))
+                    {
+                        SendClientMessage("aiw-pick-folder:ok|" + dialog.SelectedPath);
+                    }
+                    else
+                    {
+                        SendClientMessage("aiw-pick-folder:cancel");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                NativeLog("Widget folder picker failed: " + ex.ToString());
+                SendClientMessage("aiw-pick-folder:error|Не удалось открыть выбор папки");
+            }
+        }
+
+        private void PickWidgetFile()
+        {
+            try
+            {
+                using (OpenFileDialog dialog = new OpenFileDialog())
+                {
+                    dialog.Title = "Выберите программу, файл или ярлык";
+                    dialog.Filter = "Программы и ярлыки (*.exe;*.lnk;*.bat;*.cmd;*.url)|*.exe;*.lnk;*.bat;*.cmd;*.url|Все файлы (*.*)|*.*";
+                    dialog.FilterIndex = 1;
+                    dialog.CheckFileExists = true;
+                    dialog.Multiselect = false;
+                    if (dialog.ShowDialog(this) == DialogResult.OK && !string.IsNullOrEmpty(dialog.FileName))
+                    {
+                        SendClientMessage("aiw-pick-file:ok|" + dialog.FileName);
+                    }
+                    else
+                    {
+                        SendClientMessage("aiw-pick-file:cancel");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                NativeLog("Widget file picker failed: " + ex.ToString());
+                SendClientMessage("aiw-pick-file:error|Не удалось открыть выбор файла");
             }
         }
 
@@ -656,6 +825,7 @@ namespace AIWorkStationNative
             NativeLog("OnFormClosing");
             if (shuttingDown) return;
             shuttingDown = true;
+            SaveWindowState();
             try
             {
                 if (!string.IsNullOrEmpty(baseUrl))

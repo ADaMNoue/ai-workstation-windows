@@ -576,23 +576,67 @@ svg { display: block; flex: none; }
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
 }
 .clock-card {
-  text-align: center; padding: 21px 15px 19px;
+  text-align: left; padding: 15px;
   background:
     radial-gradient(140% 110% at 50% 0%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 62%),
     var(--panel);
 }
+.clock-card .widget-body { text-align: center; padding: 8px 0 4px; }
 .clock-time { font-size: 38px; font-weight: 680; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; line-height: 1.05; }
 .clock-date { margin-top: 6px; font-size: 12.5px; color: var(--muted); text-transform: capitalize; }
-.widget-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; min-height: 24px; }
+.widget-head { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; min-height: 24px; }
 .widget-title { font-size: 13px; font-weight: 650; letter-spacing: 0.01em; }
+.widget-head .widget-title { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; user-select: none; }
 .widget-sub { font-size: 11.5px; color: var(--muted); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .widget-refresh {
   width: 25px; height: 25px; display: grid; place-items: center; flex: none;
   border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--faint);
 }
+.widget-head > .widget-refresh { margin-left: auto; }
 .widget-refresh:hover { color: var(--text); background: var(--panel-3); border-color: var(--border); }
 .widget-refresh.spinning svg { animation: spin 0.9s linear infinite; }
 .widget-skeleton { color: var(--faint); font-size: 12.5px; padding: 8px 0; }
+
+/* Управление виджетами: сворачивание, порядок, свои виджеты */
+.widget-toggle, .widget-move {
+  width: 20px; height: 20px; flex: none; display: grid; place-items: center;
+  border-radius: 6px; border: 1px solid transparent; background: transparent;
+  color: var(--faint); padding: 0; cursor: pointer;
+  transition: color 0.12s ease, background 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+}
+.widget-toggle:hover, .widget-move:hover:not(:disabled) { color: var(--text); background: var(--panel-3); border-color: var(--border); }
+.widget-toggle:disabled, .widget-move:disabled { opacity: 0.25; cursor: default; }
+.widget-toggle svg { transition: transform 0.15s ease; }
+.widget-card.collapsed .widget-toggle svg { transform: rotate(-90deg); }
+.widget-move-controls { display: flex; align-items: center; gap: 1px; flex: none; margin-left: auto; }
+.widget-move-remove { color: var(--faint); }
+.widget-move-remove:hover { color: var(--danger) !important; border-color: color-mix(in srgb, var(--danger) 35%, var(--border)) !important; background: var(--danger-bg) !important; }
+.widget-card.collapsed { padding-top: 12px; padding-bottom: 12px; }
+.widget-card.collapsed .widget-head { margin-bottom: 0; }
+.widget-card.collapsed .widget-body { display: none; }
+.widget-card.collapsed .widget-extra { display: none !important; }
+.widget-add-zone { flex: none; margin-top: 1px; }
+.widget-add-btn {
+  width: 100%; min-height: 48px; padding: 10px 14px;
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  border: 1px dashed var(--border-strong); border-radius: 16px;
+  background: color-mix(in srgb, var(--panel) 38%, transparent);
+  color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; transition: color 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+.widget-add-btn:hover { color: var(--text); border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+.widget-add-plus { font-size: 24px; font-weight: 300; line-height: 0.8; }
+.widget-shortcut-target { font-size: 12px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; word-break: break-word; margin: 1px 0 11px; max-height: 92px; overflow-y: auto; }
+.widget-card .widget-open-btn { width: 100%; justify-content: center; }
+.widget-note-text { font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow-y: auto; }
+.widget-metric-value { font-size: 30px; font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.widget-metric-label { margin-top: 4px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+.widget-metric-detail { margin-top: 5px; font-size: 11.5px; color: var(--faint); line-height: 1.4; }
+.widget-custom-badge { font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--faint); margin-left: 2px; flex: none; }
+.cw-fields { margin-top: 2px; }
+.cw-pick-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.cw-footer-hint { margin-top: 4px; }
+.widget-modal .modal-body { padding-top: 12px; }
 
 /* Баланс и расходы */
 .finance-card {
@@ -677,7 +721,10 @@ svg { display: block; flex: none; }
 .task-add button:hover { background: color-mix(in srgb, var(--accent) 20%, var(--panel-2)); }
 
 /* Крипто */
-.crypto-card .widget-head { align-items: center; }
+.crypto-card .widget-head { align-items: center; flex-wrap: wrap; row-gap: 6px; }
+.crypto-card .widget-head > .widget-title { flex: 1 1 auto; }
+.crypto-card .widget-head > .widget-move-controls { order: 4; }
+.crypto-card .widget-head > .crypto-controls { order: 5; width: 100%; margin-left: 0; }
 .crypto-controls { display: flex; gap: 5px; margin-left: auto; }
 .crypto-controls select {
   border: 1px solid var(--border); background: var(--panel-2); color: var(--text-soft);

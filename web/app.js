@@ -45,6 +45,22 @@
     stopBtn: $('stopBtn'),
     composerModel: $('composerModel'),
     widgetsPanel: $('widgetsPanel'),
+    widgetAddZone: $('widgetAddZone'),
+    widgetAddBtn: $('widgetAddBtn'),
+    widgetModal: $('widgetModal'),
+    widgetModalClose: $('widgetModalClose'),
+    widgetCancelBtn: $('widgetCancelBtn'),
+    widgetSaveBtn: $('widgetSaveBtn'),
+    cwName: $('cwName'),
+    cwType: $('cwType'),
+    cwShortcutFields: $('cwShortcutFields'),
+    cwTarget: $('cwTarget'),
+    cwPickFile: $('cwPickFile'),
+    cwPickFolder: $('cwPickFolder'),
+    cwNoteFields: $('cwNoteFields'),
+    cwNoteText: $('cwNoteText'),
+    cwSystemFields: $('cwSystemFields'),
+    cwMetric: $('cwMetric'),
     clockTime: $('clockTime'),
     clockDate: $('clockDate'),
     weatherCity: $('weatherCity'),
@@ -114,6 +130,12 @@
     shotDir: '',
     vpnConfig: null,
     vpnConfigLoaded: false,
+    widgetOrder: [],
+    widgetCollapsed: {},
+    customWidgets: [],
+    systemInfo: null,
+    widgetPickerBusy: false,
+    folderPickMode: null,
     shutdown: false
   };
 
@@ -847,8 +869,9 @@
       showToast('Выбор папки доступен в настольном приложении AI WorkStation', 'warn');
       return;
     }
-    if (state.shotFolderBusy) return;
+    if (state.shotFolderBusy || state.widgetPickerBusy) return;
     state.shotFolderBusy = true;
+    state.folderPickMode = 'shot';
     els.shotDirBrowseBtn.disabled = true;
     try {
       bridge.postMessage('aiw-pick-folder');
@@ -859,18 +882,80 @@
     }
   }
 
+  function resetWidgetPickerButtons() {
+    state.widgetPickerBusy = false;
+    if (els.cwPickFile) els.cwPickFile.disabled = false;
+    if (els.cwPickFolder) els.cwPickFolder.disabled = false;
+  }
+
+  function pickWidgetFile() {
+    const bridge = window.chrome && window.chrome.webview;
+    if (!bridge || typeof bridge.postMessage !== 'function') {
+      showToast('Выбор файла доступен в настольном приложении AI WorkStation', 'warn');
+      return;
+    }
+    if (state.widgetPickerBusy) return;
+    state.widgetPickerBusy = true;
+    els.cwPickFile.disabled = true;
+    els.cwPickFolder.disabled = true;
+    try {
+      bridge.postMessage('aiw-pick-file');
+    } catch (err) {
+      resetWidgetPickerButtons();
+      showToast('Не удалось открыть выбор файла: ' + (err.message || 'ошибка'), 'error');
+    }
+  }
+
+  function pickWidgetFolder() {
+    const bridge = window.chrome && window.chrome.webview;
+    if (!bridge || typeof bridge.postMessage !== 'function') {
+      showToast('Выбор папки доступен в настольном приложении AI WorkStation', 'warn');
+      return;
+    }
+    if (state.widgetPickerBusy || state.shotFolderBusy) return;
+    state.widgetPickerBusy = true;
+    state.folderPickMode = 'widget';
+    els.cwPickFile.disabled = true;
+    els.cwPickFolder.disabled = true;
+    try {
+      bridge.postMessage('aiw-pick-widget-folder');
+    } catch (err) {
+      resetWidgetPickerButtons();
+      state.folderPickMode = null;
+      showToast('Не удалось открыть выбор папки: ' + (err.message || 'ошибка'), 'error');
+    }
+  }
+
   function onHostMessage(event) {
     const data = event && event.data;
     if (typeof data !== 'string') return;
     if (data.indexOf('aiw-pick-folder:') === 0) {
-      state.shotFolderBusy = false;
-      els.shotDirBrowseBtn.disabled = false;
+      const mode = state.folderPickMode || 'shot';
+      state.folderPickMode = null;
       const rest = data.slice('aiw-pick-folder:'.length);
       const sep = rest.indexOf('|');
       const status = sep === -1 ? rest : rest.slice(0, sep);
       const detail = sep === -1 ? '' : rest.slice(sep + 1);
-      if (status === 'ok' && detail) els.setShotDir.value = detail;
-      else if (status === 'error') showToast('Выбор папки: ' + (detail || 'ошибка'), 'error');
+      if (mode === 'widget') {
+        resetWidgetPickerButtons();
+        if (status === 'ok' && detail) els.cwTarget.value = detail;
+        else if (status === 'error') showToast('Выбор папки: ' + (detail || 'ошибка'), 'error');
+      } else {
+        state.shotFolderBusy = false;
+        els.shotDirBrowseBtn.disabled = false;
+        if (status === 'ok' && detail) els.setShotDir.value = detail;
+        else if (status === 'error') showToast('Выбор папки: ' + (detail || 'ошибка'), 'error');
+      }
+      return;
+    }
+    if (data.indexOf('aiw-pick-file:') === 0) {
+      resetWidgetPickerButtons();
+      const rest = data.slice('aiw-pick-file:'.length);
+      const sep = rest.indexOf('|');
+      const status = sep === -1 ? rest : rest.slice(0, sep);
+      const detail = sep === -1 ? '' : rest.slice(sep + 1);
+      if (status === 'ok' && detail) els.cwTarget.value = detail;
+      else if (status === 'error') showToast('Выбор файла: ' + (detail || 'ошибка'), 'error');
       return;
     }
     if (data.indexOf(CHAT_SHOT_PREFIX + ':') !== 0) return;
@@ -1745,6 +1830,417 @@
     ctx.fillText(formatPrice(min), width - 3, height);
   }
 
+  /* ------------------------- управление виджетами ------------------------- */
+
+  const WIDGET_ORDER_KEY = 'aiw_widget_order_v1';
+  const WIDGET_COLLAPSED_KEY = 'aiw_widget_collapsed_v1';
+  const CUSTOM_WIDGETS_KEY = 'aiw_custom_widgets_v1';
+  const SYSTEM_METRIC_LABELS = {
+    cpu: 'Загрузка процессора',
+    ram: 'Использование оперативной памяти',
+    disk: 'Свободное место на диске C:',
+    battery: 'Заряд батареи'
+  };
+  const WIDGET_CHEVRON = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const WIDGET_ARROW_UP = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const WIDGET_ARROW_DOWN = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const WIDGET_X = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+  function loadCustomWidgets() {
+    try {
+      const parsed = JSON.parse(lsGet(CUSTOM_WIDGETS_KEY, '[]'));
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((w) => w && typeof w === 'object' && typeof w.id === 'string' && ['shortcut', 'note', 'system'].includes(w.type))
+        .map((w) => ({
+          id: w.id,
+          type: w.type,
+          title: String(w.title || 'Виджет').slice(0, 60),
+          target: w.type === 'shortcut' ? String(w.target || '').slice(0, 600) : undefined,
+          text: w.type === 'note' ? String(w.text || '').slice(0, 4000) : undefined,
+          metric: w.type === 'system' ? (['cpu', 'ram', 'disk', 'battery'].includes(w.metric) ? w.metric : 'cpu') : undefined
+        }))
+        .filter((w) => w.type !== 'shortcut' || w.target)
+        .slice(0, 40);
+    } catch (_) { return []; }
+  }
+
+  function saveCustomWidgets() {
+    lsSet(CUSTOM_WIDGETS_KEY, JSON.stringify(state.customWidgets));
+  }
+
+  function loadWidgetOrder() {
+    try {
+      const parsed = JSON.parse(lsGet(WIDGET_ORDER_KEY, '[]'));
+      return Array.isArray(parsed) ? parsed.filter((id) => typeof id === 'string') : [];
+    } catch (_) { return []; }
+  }
+
+  function loadWidgetCollapsed() {
+    try {
+      const parsed = JSON.parse(lsGet(WIDGET_COLLAPSED_KEY, '{}'));
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (_) { return {}; }
+  }
+
+  function saveWidgetCollapsed() {
+    lsSet(WIDGET_COLLAPSED_KEY, JSON.stringify(state.widgetCollapsed));
+  }
+
+  function saveWidgetOrder() {
+    const ids = Array.from(els.widgetsPanel.querySelectorAll('.widget-card'))
+      .map((card) => card.dataset.widgetId)
+      .filter(Boolean);
+    state.widgetOrder = ids;
+    lsSet(WIDGET_ORDER_KEY, JSON.stringify(ids));
+  }
+
+  function findHeadChild(head, className) {
+    return Array.from(head.children).find((el) => el.classList && el.classList.contains(className)) || null;
+  }
+
+  function enhanceWidgetHeaders() {
+    qsa('.widget-card', els.widgetsPanel).forEach((card) => {
+      const head = card.querySelector(':scope > .widget-head');
+      if (!head) return;
+      Array.from(head.children).forEach((child) => {
+        if (child.classList.contains('widget-title') || child.classList.contains('widget-toggle') || child.classList.contains('widget-move-controls')) return;
+        child.classList.add('widget-extra');
+      });
+      if (!findHeadChild(head, 'widget-toggle')) {
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'widget-toggle';
+        toggle.dataset.widgetToggle = '';
+        toggle.innerHTML = WIDGET_CHEVRON;
+        head.insertBefore(toggle, head.firstChild);
+      }
+      if (!findHeadChild(head, 'widget-move-controls')) {
+        const controls = document.createElement('div');
+        controls.className = 'widget-move-controls';
+        let html = `<button class="widget-move" type="button" data-widget-up title="Переместить выше" aria-label="Переместить выше">${WIDGET_ARROW_UP}</button>`
+          + `<button class="widget-move" type="button" data-widget-down title="Переместить ниже" aria-label="Переместить ниже">${WIDGET_ARROW_DOWN}</button>`;
+        if (card.dataset.customWidget === '1') {
+          html += `<button class="widget-move widget-move-remove" type="button" data-widget-remove title="Удалить виджет" aria-label="Удалить виджет">${WIDGET_X}</button>`;
+        }
+        controls.innerHTML = html;
+        head.appendChild(controls);
+      }
+      const toggle = findHeadChild(head, 'widget-toggle');
+      if (toggle) {
+        const collapsed = card.classList.contains('collapsed');
+        toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        toggle.title = collapsed ? 'Развернуть виджет' : 'Свернуть виджет';
+        toggle.setAttribute('aria-label', toggle.title);
+      }
+    });
+  }
+
+  function updateWidgetButtons() {
+    const cards = Array.from(els.widgetsPanel.querySelectorAll('.widget-card'));
+    cards.forEach((card, index) => {
+      const up = card.querySelector('[data-widget-up]');
+      const down = card.querySelector('[data-widget-down]');
+      if (up) {
+        up.disabled = index === 0;
+        up.title = index === 0 ? 'Виджет уже первый' : 'Переместить выше';
+      }
+      if (down) {
+        down.disabled = index === cards.length - 1;
+        down.title = index === cards.length - 1 ? 'Виджет уже последний' : 'Переместить ниже';
+      }
+    });
+  }
+
+  function applyWidgetState() {
+    const addZone = els.widgetAddZone;
+    const cards = Array.from(els.widgetsPanel.querySelectorAll('.widget-card'));
+    const byId = new Map();
+    cards.forEach((card) => { if (card.dataset.widgetId) byId.set(card.dataset.widgetId, card); });
+    const seen = new Set();
+    (state.widgetOrder || []).forEach((id) => {
+      const card = byId.get(id);
+      if (card && !seen.has(id)) {
+        seen.add(id);
+        if (addZone) els.widgetsPanel.insertBefore(card, addZone);
+        else els.widgetsPanel.appendChild(card);
+      }
+    });
+    cards.forEach((card) => {
+      if (!seen.has(card.dataset.widgetId)) {
+        seen.add(card.dataset.widgetId);
+        if (addZone) els.widgetsPanel.insertBefore(card, addZone);
+        else els.widgetsPanel.appendChild(card);
+      }
+    });
+    if (addZone) els.widgetsPanel.appendChild(addZone);
+    Array.from(els.widgetsPanel.querySelectorAll('.widget-card')).forEach((card) => {
+      const id = card.dataset.widgetId;
+      const collapsed = Boolean(state.widgetCollapsed[id]);
+      card.classList.toggle('collapsed', collapsed);
+      const head = card.querySelector(':scope > .widget-head');
+      const toggle = head ? findHeadChild(head, 'widget-toggle') : null;
+      if (toggle) {
+        toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        toggle.title = collapsed ? 'Развернуть виджет' : 'Свернуть виджет';
+        toggle.setAttribute('aria-label', toggle.title);
+      }
+    });
+    updateWidgetButtons();
+    saveWidgetOrder();
+    requestAnimationFrame(() => { try { drawCryptoChart(); } catch (_) { /* ignore */ } });
+  }
+
+  function moveWidget(card, delta) {
+    const cards = Array.from(els.widgetsPanel.querySelectorAll('.widget-card'));
+    const index = cards.indexOf(card);
+    const target = index + delta;
+    if (index < 0 || target < 0 || target >= cards.length) return;
+    if (delta < 0) {
+      els.widgetsPanel.insertBefore(card, cards[target]);
+    } else {
+      els.widgetsPanel.insertBefore(card, cards[target].nextSibling);
+    }
+    saveWidgetOrder();
+    applyWidgetState();
+  }
+
+  function toggleWidgetCollapsed(card) {
+    const id = card.dataset.widgetId;
+    if (!id) return;
+    const collapsed = !card.classList.contains('collapsed');
+    if (collapsed) state.widgetCollapsed[id] = true;
+    else delete state.widgetCollapsed[id];
+    saveWidgetCollapsed();
+    applyWidgetState();
+  }
+
+  function renderCustomWidgets() {
+    qsa('[data-custom-widget="1"]', els.widgetsPanel).forEach((card) => card.remove());
+    const addZone = els.widgetAddZone;
+    (state.customWidgets || []).forEach((widget) => {
+      const card = document.createElement('section');
+      card.className = 'widget-card custom-card custom-' + widget.type;
+      card.dataset.widgetId = 'custom:' + widget.id;
+      card.dataset.customWidget = '1';
+      let body = '';
+      if (widget.type === 'shortcut') {
+        body = `<div class="widget-shortcut-target" title="${escapeHtml(widget.target)}">${escapeHtml(widget.target)}</div>`
+          + '<button class="btn ghost small widget-open-btn" type="button" data-widget-open>Открыть</button>';
+      } else if (widget.type === 'note') {
+        body = `<div class="widget-note-text">${escapeHtml(widget.text)}</div>`;
+      } else if (widget.type === 'system') {
+        body = '<div class="widget-metric-value" data-metric-value>—</div>'
+          + `<div class="widget-metric-label" data-metric-label>${escapeHtml(SYSTEM_METRIC_LABELS[widget.metric] || 'Системный показатель')}</div>`
+          + '<div class="widget-metric-detail" data-metric-detail></div>';
+      }
+      card.innerHTML = `<div class="widget-head"><span class="widget-title">${escapeHtml(widget.title)}</span></div><div class="widget-body">${body}</div>`;
+      if (addZone) els.widgetsPanel.insertBefore(card, addZone);
+      else els.widgetsPanel.appendChild(card);
+    });
+    enhanceWidgetHeaders();
+    updateWidgetButtons();
+    if (state.systemInfo) renderSystemMetrics();
+  }
+
+  function formatGb(bytes) {
+    const value = Number(bytes);
+    if (!Number.isFinite(value)) return '—';
+    return (value / (1024 * 1024 * 1024)).toFixed(1) + ' ГБ';
+  }
+
+  function renderSystemMetrics() {
+    const data = state.systemInfo;
+    if (!data) return;
+    qsa('.widget-card[data-custom-widget="1"]', els.widgetsPanel).forEach((card) => {
+      const widgetId = String(card.dataset.widgetId || '').slice('custom:'.length);
+      const widget = state.customWidgets.find((w) => w.id === widgetId);
+      if (!widget || widget.type !== 'system') return;
+      const valueEl = card.querySelector('[data-metric-value]');
+      const detailEl = card.querySelector('[data-metric-detail]');
+      if (!valueEl || !detailEl) return;
+      if (widget.metric === 'cpu') {
+        const cpu = Number(data.cpuPercent);
+        valueEl.textContent = (Number.isFinite(cpu) ? Math.round(cpu) : 0) + '%';
+        detailEl.textContent = 'Windows: загрузка процессора сейчас';
+      } else if (widget.metric === 'ram') {
+        const mem = data.memory || {};
+        const percent = Number(mem.usedPercent);
+        valueEl.textContent = (Number.isFinite(percent) ? Math.round(percent) : 0) + '%';
+        detailEl.textContent = formatGb((Number(mem.total) || 0) - (Number(mem.available) || 0)) + ' занято из ' + formatGb(mem.total);
+      } else if (widget.metric === 'disk') {
+        const disk = data.disk || {};
+        valueEl.textContent = formatGb(disk.free) + ' свободно';
+        detailEl.textContent = 'Диск ' + (disk.drive || 'C:') + ': всего ' + formatGb(disk.total) + ' · ' + Math.round(Number(disk.usedPercent) || 0) + '% занято';
+      } else if (widget.metric === 'battery') {
+        const battery = data.battery || {};
+        if (battery.present && Number.isFinite(Number(battery.percent))) {
+          valueEl.textContent = Math.round(Number(battery.percent)) + '%';
+          detailEl.textContent = battery.ac ? 'Питание от сети' : 'Питание от батареи';
+        } else {
+          valueEl.textContent = '—';
+          detailEl.textContent = 'Батарея не обнаружена или недоступна';
+        }
+      }
+    });
+  }
+
+  async function refreshSystemMetrics() {
+    if (!state.customWidgets.some((w) => w.type === 'system')) return;
+    try {
+      state.systemInfo = await api('/api/system');
+      renderSystemMetrics();
+    } catch (_) {
+      qsa('.widget-card[data-custom-widget="1"] [data-metric-value]', els.widgetsPanel).forEach((el) => { el.textContent = '—'; });
+    }
+  }
+
+  async function openCustomWidgetTarget(card) {
+    const widgetId = String(card.dataset.widgetId || '').slice('custom:'.length);
+    const widget = state.customWidgets.find((w) => w.id === widgetId);
+    if (!widget || widget.type !== 'shortcut') return;
+    try {
+      await api('/api/widgets/open', { method: 'POST', body: { target: widget.target } });
+    } catch (err) {
+      showToast('Не удалось открыть: ' + (err.message || 'ошибка'), 'error');
+    }
+  }
+
+  function removeCustomWidget(card) {
+    const widgetId = String(card.dataset.widgetId || '').slice('custom:'.length);
+    const widget = state.customWidgets.find((w) => w.id === widgetId);
+    if (!widget) return;
+    if (!confirm(`Удалить виджет «${widget.title}»?`)) return;
+    state.customWidgets = state.customWidgets.filter((w) => w.id !== widgetId);
+    saveCustomWidgets();
+    delete state.widgetCollapsed['custom:' + widgetId];
+    saveWidgetCollapsed();
+    card.remove();
+    applyWidgetState();
+    showToast('Виджет «' + widget.title + '» удалён', 'info');
+  }
+
+  function openWidgetModal() {
+    if (!els.widgetModal) return;
+    els.cwName.value = '';
+    els.cwType.value = 'shortcut';
+    els.cwTarget.value = '';
+    els.cwNoteText.value = '';
+    els.cwMetric.value = 'cpu';
+    syncWidgetModalFields();
+    els.widgetModal.hidden = false;
+    setTimeout(() => { try { els.cwName.focus(); } catch (_) { /* ignore */ } }, 30);
+  }
+
+  function closeWidgetModal() {
+    if (els.widgetModal) els.widgetModal.hidden = true;
+  }
+
+  function syncWidgetModalFields() {
+    const type = els.cwType.value;
+    els.cwShortcutFields.hidden = type !== 'shortcut';
+    els.cwNoteFields.hidden = type !== 'note';
+    els.cwSystemFields.hidden = type !== 'system';
+  }
+
+  function addCustomWidget() {
+    const type = els.cwType.value;
+    let title = els.cwName.value.trim();
+    const id = 'w' + uid().replace(/[^a-zA-Z0-9]/g, '').slice(0, 14);
+    let widget = null;
+    if (type === 'shortcut') {
+      let target = els.cwTarget.value.trim().replace(/^"+|"+$/g, '');
+      if (!target) {
+        showToast('Укажите программу, файл, папку или ссылку', 'warn');
+        els.cwTarget.focus();
+        return;
+      }
+      if (!title) {
+        if (/^(https?:\/\/|mailto:)/i.test(target)) {
+          try { title = new URL(target).hostname || 'Ссылка'; } catch (_) { title = 'Ссылка'; }
+        } else {
+          const parts = target.replace(/[\\/]+$/, '').split(/[\\/]/);
+          title = (parts[parts.length - 1] || 'Ярлык').replace(/\.(exe|lnk|bat|cmd|url)$/i, '');
+        }
+      }
+      widget = { id, type, title: String(title || 'Ярлык').slice(0, 60), target: target.slice(0, 600) };
+    } else if (type === 'note') {
+      const text = els.cwNoteText.value.trim();
+      if (!text) {
+        showToast('Введите текст заметки', 'warn');
+        els.cwNoteText.focus();
+        return;
+      }
+      widget = { id, type, title: String(title || 'Заметка').slice(0, 60), text: text.slice(0, 4000) };
+    } else if (type === 'system') {
+      const metric = ['cpu', 'ram', 'disk', 'battery'].includes(els.cwMetric.value) ? els.cwMetric.value : 'cpu';
+      widget = { id, type, title: String(title || SYSTEM_METRIC_LABELS[metric] || 'Системный показатель').slice(0, 60), metric };
+    }
+    if (!widget) return;
+    if (state.customWidgets.length >= 40) {
+      showToast('Достигнут предел: не более 40 своих виджетов', 'warn');
+      return;
+    }
+    state.customWidgets.push(widget);
+    saveCustomWidgets();
+    renderCustomWidgets();
+    applyWidgetState();
+    closeWidgetModal();
+    if (widget.type === 'system') refreshSystemMetrics();
+    showToast('Виджет «' + widget.title + '» добавлен', 'ok');
+  }
+
+  function bindWidgetManagerEvents() {
+    els.widgetAddBtn.addEventListener('click', openWidgetModal);
+    els.widgetModalClose.addEventListener('click', closeWidgetModal);
+    els.widgetCancelBtn.addEventListener('click', closeWidgetModal);
+    els.widgetModal.addEventListener('click', (event) => { if (event.target === els.widgetModal) closeWidgetModal(); });
+    els.cwType.addEventListener('change', syncWidgetModalFields);
+    els.cwPickFile.addEventListener('click', pickWidgetFile);
+    els.cwPickFolder.addEventListener('click', pickWidgetFolder);
+    els.widgetSaveBtn.addEventListener('click', addCustomWidget);
+    els.widgetsPanel.addEventListener('click', (event) => {
+      const card = event.target.closest('.widget-card');
+      if (!card) return;
+      if (event.target.closest('[data-widget-toggle]')) {
+        event.preventDefault();
+        toggleWidgetCollapsed(card);
+        return;
+      }
+      if (event.target.closest('.widget-title')) {
+        toggleWidgetCollapsed(card);
+        return;
+      }
+      const up = event.target.closest('[data-widget-up]');
+      if (up) {
+        if (!up.disabled) moveWidget(card, -1);
+        return;
+      }
+      const down = event.target.closest('[data-widget-down]');
+      if (down) {
+        if (!down.disabled) moveWidget(card, 1);
+        return;
+      }
+      if (event.target.closest('[data-widget-remove]')) {
+        removeCustomWidget(card);
+        return;
+      }
+      if (event.target.closest('[data-widget-open]')) {
+        openCustomWidgetTarget(card);
+      }
+    });
+  }
+
+  function initWidgetManager() {
+    state.widgetOrder = loadWidgetOrder();
+    state.widgetCollapsed = loadWidgetCollapsed();
+    state.customWidgets = loadCustomWidgets();
+    renderCustomWidgets();
+    applyWidgetState();
+    bindWidgetManagerEvents();
+    refreshSystemMetrics();
+  }
+
   /* ------------------------- тема, виджеты, мобильная панель ------------------------- */
 
   function applyWidgets(open) {
@@ -2019,7 +2515,8 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
-        if (!els.settingsModal.hidden) closeSettings();
+        if (els.widgetModal && !els.widgetModal.hidden) closeWidgetModal();
+        else if (!els.settingsModal.hidden) closeSettings();
         else if (els.sidebar.classList.contains('open')) closeSidebarMobile();
       }
     });
@@ -2059,6 +2556,7 @@
     setInterval(updateClock, 1000);
     initTasks();
     initCrypto();
+    initWidgetManager();
     applyWidgets(state.widgetsOpen);
     refreshVpnStatus();
     initChatShot();
@@ -2095,6 +2593,7 @@
     setInterval(() => { if (!document.hidden) refreshVpnStatus(); }, 10000);
     setInterval(() => { if (!document.hidden && state.config && state.config.hasKey) refreshBalance(false, true); }, 300000);
     setInterval(() => { if (!document.hidden) loadWeather(); }, 900000);
+    setInterval(() => { if (!document.hidden) refreshSystemMetrics(); }, 5000);
 
     els.input.focus();
   }
