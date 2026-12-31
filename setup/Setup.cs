@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -250,11 +252,61 @@ namespace AIWorkStationSetup
 
         private static void CreateShortcuts(string target, Action<string> log)
         {
-            string script = Path.Combine(target, @"tools\create_shortcut.ps1");
-            if (!File.Exists(script)) throw new InvalidOperationException("Не найден скрипт создания ярлыков.");
-            string powershell = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"WindowsPowerShell\v1.0\powershell.exe");
-            int code = RunProcess(powershell, "-NoProfile -ExecutionPolicy Bypass -File \"" + script + "\"", 60000, log);
-            if (code != 0) throw new InvalidOperationException("Скрипт создания ярлыков завершился с кодом " + code + ".");
+            // Ярлыки создаются напрямую через WScript.Shell, без запуска PowerShell:
+            // так мастер не зависит от кодировки .ps1 и политики выполнения скриптов.
+            string exe = Path.Combine(target, "AI Work Station.exe");
+            if (!File.Exists(exe)) throw new InvalidOperationException("Не найден AI Work Station.exe в папке установки.");
+            string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            string programs = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+            if (string.IsNullOrEmpty(desktop)) throw new InvalidOperationException("Не удалось определить путь к рабочему столу пользователя.");
+            if (string.IsNullOrEmpty(programs)) throw new InvalidOperationException("Не удалось определить путь к меню «Пуск» пользователя.");
+            string startDir = Path.Combine(programs, "AI WorkStation");
+            Directory.CreateDirectory(startDir);
+            string icon = Path.Combine(target, "icon-bold.ico");
+            string[] linkPaths =
+            {
+                Path.Combine(desktop, "AI WorkStation.lnk"),
+                Path.Combine(startDir, "AI WorkStation.lnk")
+            };
+            Type shellType = Type.GetTypeFromProgID("WScript.Shell");
+            if (shellType == null) throw new InvalidOperationException("В системе не зарегистрирован компонент WScript.Shell.");
+            object shell = null;
+            try
+            {
+                shell = Activator.CreateInstance(shellType);
+                foreach (string linkPath in linkPaths)
+                {
+                    object shortcut = null;
+                    try
+                    {
+                        shortcut = shellType.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { linkPath });
+                        Type shortcutType = shortcut.GetType();
+                        shortcutType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, shortcut, new object[] { exe });
+                        shortcutType.InvokeMember("Arguments", BindingFlags.SetProperty, null, shortcut, new object[] { "" });
+                        shortcutType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, shortcut, new object[] { target });
+                        shortcutType.InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { "AI WorkStation" });
+                        if (File.Exists(icon))
+                        {
+                            shortcutType.InvokeMember("IconLocation", BindingFlags.SetProperty, null, shortcut, new object[] { icon + ",0" });
+                        }
+                        shortcutType.InvokeMember("Save", BindingFlags.InvokeMethod, null, shortcut, null);
+                        log("Ярлык создан: " + linkPath);
+                    }
+                    catch (TargetInvocationException tie)
+                    {
+                        Exception inner = tie.InnerException ?? tie;
+                        throw new InvalidOperationException("Не удалось сохранить ярлык «" + linkPath + "»: " + inner.Message, inner);
+                    }
+                    finally
+                    {
+                        if (shortcut != null) Marshal.ReleaseComObject(shortcut);
+                    }
+                }
+            }
+            finally
+            {
+                if (shell != null) Marshal.ReleaseComObject(shell);
+            }
         }
 
         public static InstallResult Install(InstallOptions options, Action<string> log, Action<int> progress)
