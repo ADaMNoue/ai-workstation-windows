@@ -1,0 +1,1 @@
+{"logLevel":"error","proxies":[{"appNames":["C:\\Program Files\\...\\app.exe","C:\\Program Files\\...\\app2.exe"],"socks5ProxyEndpoint":"127.0.0.1:1080","supportedProtocols":["TCP","UDP"]}],"excludes":["ciadpi"]}
