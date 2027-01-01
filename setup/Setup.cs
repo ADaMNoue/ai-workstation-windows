@@ -14,9 +14,9 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyProduct("AI WorkStation")]
 [assembly: System.Reflection.AssemblyDescription("Мастер установки AI WorkStation для Windows")]
 [assembly: System.Reflection.AssemblyCompany("Adam Noue")]
-[assembly: System.Reflection.AssemblyVersion("0.0.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.0.1.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("0.0.1b")]
+[assembly: System.Reflection.AssemblyVersion("1.0.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.1.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.1a")]
 
 namespace AIWorkStationSetup
 {
@@ -41,7 +41,7 @@ namespace AIWorkStationSetup
 
     internal static class InstallerCore
     {
-        public const string ProductVersion = "0.0.1b";
+        public const string ProductVersion = "1.0.1a";
 
         private static readonly string[] PayloadDirs = { "runtime", "web", "WorkSvpn", "shell", "tools" };
         private static readonly string[] TopFiles =
@@ -794,7 +794,7 @@ namespace AIWorkStationSetup
                 driverInstalled
                     ? "Статус: уже установлен (служба ndisrd). Повторная установка не нужна."
                     : "Статус: не найден — нужен только для работы VPN; если не пользуетесь VPN, можно снять галочку.",
-                "Драйвер перехвата сетевого трафика, через который ProxiFyre направляет трафик выбранных приложений (по умолчанию — приложения из настроек) в локальный SOCKS5-прокси WorkSvpn. Без драйвера кнопка Vpn запустит ядро ByeDPI, но трафик браузера и других программ через VPN не пойдёт. Установщик: redist\\Windows.Packet.Filter.3.6.1.1.x64.msi.");
+                "Драйвер перехвата сетевого трафика, через который ProxiFyre направляет трафик выбранных приложений (по умолчанию Brave и NVIDIA App) в локальный SOCKS5-прокси WorkSvpn. Без драйвера кнопка Vpn запустит ядро ByeDPI, но трафик браузера и других программ через VPN не пойдёт. Установщик: redist\\Windows.Packet.Filter.3.6.1.1.x64.msi.");
             y += 164 + 10;
             vcCheck = AddComponentCard(
                 page, y, 140,

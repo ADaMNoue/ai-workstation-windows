@@ -1,0 +1,7 @@
+<svg opacity="0.66" xmlns="http://www.w3.org/2000/svg" width="80" height="40" viewBox="0 0 80 40">
+  <g fill="none" stroke-linecap="round" stroke-width="2">
+    <path d="M0 28Q20 8 40 28T80 28" stroke="#f7d154" stroke-opacity="0.38"/>
+    <path d="M0 18Q20 -2 40 18T80 18" stroke="#4fc3f7" stroke-opacity="0.32"/>
+    <path d="M0 38Q20 18 40 38T80 38" stroke="#57c785" stroke-opacity="0.32"/>
+  </g>
+</svg>

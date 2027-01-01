@@ -1,0 +1,10 @@
+{
+  "id": "random-theme",
+  "name": "Случайная тема",
+  "version": "1.0.0",
+  "description": "Добавляет кнопку, которая выбирает случайный цвет оформления из палитры AI WorkStation.",
+  "author": "AI WorkStation",
+  "icon": "🎨",
+  "entry": "main.js",
+  "order": 170
+}

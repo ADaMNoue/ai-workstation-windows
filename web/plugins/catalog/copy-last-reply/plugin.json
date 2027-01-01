@@ -1,0 +1,10 @@
+{
+  "id": "copy-last-reply",
+  "name": "Копировать последний ответ",
+  "version": "1.0.0",
+  "description": "Добавляет кнопку, которая копирует текст последнего ответа AI WorkStation в буфер обмена.",
+  "author": "AI WorkStation",
+  "icon": "📋",
+  "entry": "main.js",
+  "order": 70
+}

@@ -1,0 +1,10 @@
+{
+  "id": "hotkeys",
+  "name": "Горячие клавиши",
+  "version": "1.0.0",
+  "description": "Добавляет быстрые сочетания: Alt+T — сменить тему, Alt+F — фокус в поле ввода, Alt+L — очистить ввод, Alt+C — копировать последний ответ.",
+  "author": "AI WorkStation",
+  "icon": "⌨️",
+  "entry": "main.js",
+  "order": 160
+}

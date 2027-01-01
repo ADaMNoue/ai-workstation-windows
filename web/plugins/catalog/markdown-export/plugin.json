@@ -1,0 +1,10 @@
+{
+  "id": "markdown-export",
+  "name": "Экспорт в Markdown",
+  "version": "1.0.0",
+  "description": "Добавляет кнопку сохранения текущего диалога в файл Markdown (.md).",
+  "author": "AI WorkStation",
+  "icon": "📝",
+  "entry": "main.js",
+  "order": 60
+}

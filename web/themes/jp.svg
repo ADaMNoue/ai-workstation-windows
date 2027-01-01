@@ -1,0 +1,6 @@
+<svg opacity="0.66" xmlns="http://www.w3.org/2000/svg" width="80" height="40" viewBox="0 0 80 40">
+  <g fill="none" stroke="#7fa7d9" stroke-opacity="0.34" stroke-width="1.4">
+    <path d="M-40 40A40 40 0 0 1 40 40M-29 40A29 29 0 0 1 29 40M-18 40A18 18 0 0 1 18 40M-7 40A7 7 0 0 1 7 40"/>
+    <path d="M40 40A40 40 0 0 1 120 40M51 40A29 29 0 0 1 109 40M62 40A18 18 0 0 1 98 40M73 40A7 7 0 0 1 87 40"/>
+  </g>
+</svg>

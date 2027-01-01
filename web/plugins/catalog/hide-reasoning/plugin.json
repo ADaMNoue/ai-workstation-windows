@@ -1,0 +1,10 @@
+{
+  "id": "hide-reasoning",
+  "name": "Скрыть размышления",
+  "version": "1.0.0",
+  "description": "Полностью скрывает блоки «Размышления» в ответах, оставляя только готовый текст.",
+  "author": "AI WorkStation",
+  "icon": "🧠",
+  "entry": "main.js",
+  "order": 140
+}

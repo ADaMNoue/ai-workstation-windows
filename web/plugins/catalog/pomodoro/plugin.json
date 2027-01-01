@@ -1,0 +1,10 @@
+{
+  "id": "pomodoro",
+  "name": "Таймер Pomodoro",
+  "version": "1.0.0",
+  "description": "Добавляет таймер фокуса 25 минут и перерыва 5 минут с кнопками старта, паузы и сброса.",
+  "author": "AI WorkStation",
+  "icon": "⏱️",
+  "entry": "main.js",
+  "order": 200
+}

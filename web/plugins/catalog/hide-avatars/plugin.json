@@ -1,0 +1,10 @@
+{
+  "id": "hide-avatars",
+  "name": "Скрыть аватары",
+  "version": "1.0.0",
+  "description": "Убирает значки AI WorkStation рядом с сообщениями, оставляя больше места для текста.",
+  "author": "AI WorkStation",
+  "icon": "👤",
+  "entry": "main.js",
+  "order": 130
+}

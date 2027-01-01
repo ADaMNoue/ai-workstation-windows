@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Браузер — AI WorkStation</title>
+  <link rel="stylesheet" href="browser-start.css">
+</head>
+<body>
+  <div class="start-page">
+    <main class="start-main">
+      <section class="hero" aria-label="Поиск">
+        <div class="brand">
+          <span class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 3c3.2 3.6 3.2 14.4 0 18M12 3c-3.2 3.6-3.2 14.4 0 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </span>
+          <div class="brand-text">
+            <h1>Браузер</h1>
+            <p class="brand-sub">Поиск, быстрые ссылки и виджеты внутри AI WorkStation</p>
+          </div>
+        </div>
+        <form class="search" id="searchForm" role="search" autocomplete="off">
+          <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16.5 16.5 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input type="text" id="searchInput" name="q" placeholder="Поиск в Яндексе или адрес сайта" aria-label="Поиск или адрес сайта" spellcheck="false" autocapitalize="off">
+          <button type="submit">Найти</button>
+        </form>
+      </section>
+
+      <section class="dial" aria-labelledby="dialTitle">
+        <div class="dial-head">
+          <h2 id="dialTitle">Быстрые ссылки</h2>
+          <button type="button" class="dial-add" id="tileAddBtn">+ Добавить сайт</button>
+        </div>
+        <div class="tiles" id="tiles"></div>
+        <p class="dial-hint" id="dialHint">Нажмите «+», чтобы добавить свою ссылку. Ссылки хранятся на этом компьютере.</p>
+      </section>
+
+      <footer class="start-foot">
+        Встроенный браузер внутри AI WorkStation. Страницы открываются в этой панели, а не в отдельном окне.
+      </footer>
+    </main>
+
+    <aside class="opera-widgets" aria-label="Виджеты стартовой страницы">
+      <section class="owa-card owa-weather" aria-labelledby="weatherTitle">
+        <div class="owa-head">
+          <h2 id="weatherTitle">Погода</h2>
+          <button type="button" class="owa-icon-btn" id="weatherRefresh" title="Обновить погоду" aria-label="Обновить погоду">⟳</button>
+        </div>
+        <div class="owa-weather-body" id="weatherBody">
+          <div class="owa-weather-loading">Загрузка погоды…</div>
+        </div>
+      </section>
+
+      <section class="owa-card owa-clock" aria-labelledby="clockTitle">
+        <div class="owa-head">
+          <h2 id="clockTitle">Время</h2>
+        </div>
+        <div class="clock-time" aria-live="off"><span id="clockHm">--:--</span><span class="clock-sec" id="clockSec">:--</span></div>
+        <div class="clock-date" id="clockDate"></div>
+      </section>
+
+      <section class="owa-card owa-calendar" aria-labelledby="calTitle">
+        <div class="owa-head">
+          <h2 id="calTitle">Календарь</h2>
+        </div>
+        <div class="cal-head">
+          <div class="cal-month" id="calMonth"></div>
+          <div class="cal-nav">
+            <button type="button" class="cal-btn" id="calPrev" title="Предыдущий месяц" aria-label="Предыдущий месяц">‹</button>
+            <button type="button" class="cal-btn" id="calNext" title="Следующий месяц" aria-label="Следующий месяц">›</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calGrid" role="grid" aria-label="Календарь на месяц"></div>
+      </section>
+
+      <section class="owa-card owa-note" aria-labelledby="noteTitle">
+        <div class="owa-head">
+          <h2 id="noteTitle">Заметка</h2>
+          <span class="owa-saved" id="noteSaved" aria-live="polite"></span>
+        </div>
+        <textarea id="noteText" maxlength="4000" placeholder="Быстрая заметка…" aria-label="Быстрая заметка" spellcheck="false"></textarea>
+      </section>
+    </aside>
+  </div>
+
+  <div class="tile-modal" id="tileModal" hidden>
+    <div class="tile-dialog" role="dialog" aria-modal="true" aria-labelledby="tileDialogTitle">
+      <h2 id="tileDialogTitle">Новая быстрая ссылка</h2>
+      <p class="tile-sub">Название и адрес сайта. Ссылка откроется в этой же панели браузера.</p>
+      <form id="tileForm" novalidate>
+        <label class="tile-field">
+          <span>Название</span>
+          <input type="text" id="tileName" maxlength="40" placeholder="Например, Хабр" autocomplete="off">
+        </label>
+        <label class="tile-field">
+          <span>Адрес</span>
+          <input type="text" id="tileUrl" maxlength="500" placeholder="https://habr.com" autocomplete="off" spellcheck="false">
+        </label>
+        <p class="tile-error" id="tileError" role="alert"></p>
+        <div class="tile-actions">
+          <button type="button" class="tile-btn" id="tileCancel">Отмена</button>
+          <button type="submit" class="tile-btn tile-btn-primary">Добавить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="browser-start.js"></script>
+</body>
+</html>

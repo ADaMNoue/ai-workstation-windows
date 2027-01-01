@@ -19,7 +19,7 @@
           <div class="brand-name">AI WorkStation</div>
           <div class="brand-sub">Windows Edition</div>
         </div>
-        <span class="brand-pill">v0.0.1b</span>
+        <span class="brand-pill">v1.0.1a</span>
       </div>
 
       <button class="new-chat-btn" id="newChatBtn" type="button">
@@ -37,7 +37,25 @@
         <div class="side-empty">Загрузка тем…</div>
       </div>
 
+      <div class="sidebar-agent">
+        <button class="footer-btn agent-toggle" id="agentToggleBtn" type="button" data-tip="Агентный режим: ИИ сам выполняет задачу — читает и правит файлы, запускает команды, ищет в сети. Шаги видны в ответе. Нажмите, чтобы включить или выключить." aria-label="Агентный режим" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v3M7 6h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Zm-3 6H2m20 0h-2M9 15h.01M15 15h.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="agent-toggle-label">РЕЖИМ Агента</span>
+          <span class="agent-toggle-indicator" aria-hidden="true"></span>
+        </button>
+      </div>
+
       <div class="sidebar-footer">
+        <button class="footer-btn" id="mergeBtn" type="button" title="Слияние устройств">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9.5 14.5 14.5 9.5M8 10H6a4 4 0 0 0 0 8h2M16 6h2a4 4 0 0 1 0 8h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Слияние
+          <span class="merge-dot" id="mergeDot" hidden aria-hidden="true"></span>
+        </button>
+        <button class="footer-btn" id="pluginsBtn" type="button" title="Установленные плагины и каталог">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Плагины
+          <span class="footer-badge" id="pluginsActiveBadge" hidden>0</span>
+        </button>
         <button class="footer-btn" id="settingsBtn" type="button">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
           Настройки
@@ -58,12 +76,84 @@
           </div>
         </div>
         <div class="topbar-right">
+          <button class="icon-btn terminal-btn" id="terminalsBtn" type="button" title="Постоянные терминалы" aria-label="Постоянные терминалы" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7 9 3 3-3 3M13 15h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="terminal-topbar-badge" id="terminalsCount" hidden>0</span>
+          </button>
+          <button class="icon-btn browser-btn" id="browserBtn" type="button" title="Встроенный браузер" aria-label="Открыть встроенный браузер" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c3.2 3.6 3.2 14.4 0 18M12 3c-3.2 3.6-3.2 14.4 0 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
           <button class="icon-btn chat-shot-btn" id="chatShotBtn" type="button" title="Сделать скриншот чата" aria-label="Сделать скриншот чата">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="13" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
           </button>
           <button class="icon-btn vpn-btn" id="vpnBtn" type="button" title="WorkSvpn — включить VPN" aria-label="WorkSvpn VPN" aria-pressed="false">
             Vpn
           </button>
+          <div class="language-picker">
+            <button class="icon-btn vpn-btn language-btn" id="languageBtn" type="button" title="Язык приложения" aria-label="Язык приложения" aria-haspopup="menu" aria-expanded="false">
+              <span id="languageBadge">RU</span>
+            </button>
+            <div class="language-menu" id="languageMenu" role="menu" hidden>
+              <button type="button" role="menuitemradio" data-lang="ru" aria-checked="true">Русский</button>
+              <button type="button" role="menuitemradio" data-lang="en" aria-checked="false">English</button>
+              <button type="button" role="menuitemradio" data-lang="de" aria-checked="false">Deutsch</button>
+              <button type="button" role="menuitemradio" data-lang="fr" aria-checked="false">Français</button>
+              <button type="button" role="menuitemradio" data-lang="zh" aria-checked="false">中文</button>
+              <button type="button" role="menuitemradio" data-lang="ja" aria-checked="false">日本語</button>
+            </div>
+          </div>
+          <div class="palette-picker">
+            <button class="icon-btn vpn-btn palette-btn" id="paletteBtn" type="button" title="Тема оформления" aria-label="Тема оформления" aria-haspopup="menu" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 .3-3.98 2 2 0 0 1 .3-3.97H17a4 4 0 0 0 4-4c0-3.9-4-6.05-9-6.05Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7.5" cy="10.5" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.2" r="1.2" fill="currentColor"/><circle cx="14.7" cy="7.8" r="1.2" fill="currentColor"/></svg>
+            </button>
+            <div class="palette-menu" id="paletteMenu" role="dialog" aria-label="Тема оформления" hidden>
+              <div class="theme-window-head">
+                <span class="theme-window-title">Тема оформления</span>
+                <button type="button" class="theme-window-close" data-theme-close title="Закрыть" aria-label="Закрыть окно тем">✕</button>
+              </div>
+              <div class="theme-tabs" role="tablist" aria-label="Группы тем">
+                <button type="button" class="theme-tab active" id="themeTabNamed" role="tab" aria-selected="true" aria-controls="themePaneNamed" data-theme-tab="named">Именные</button>
+                <button type="button" class="theme-tab" id="themeTabNational" role="tab" aria-selected="false" aria-controls="themePaneNational" data-theme-tab="national">Национальные</button>
+                <button type="button" class="theme-tab" id="themeTabGraffiti" role="tab" aria-selected="false" aria-controls="themePaneGraffiti" data-theme-tab="graffiti">Граффити</button>
+              </div>
+              <div class="theme-pane" id="themePaneNamed" role="tabpanel" aria-labelledby="themeTabNamed" data-theme-pane="named">
+                <button type="button" role="menuitemradio" data-accent="blue" title="Классика" aria-label="Классика" aria-checked="true" style="--swatch:#60a5fa;--swatch-2:#38bdf8;--swatch-3:#1e3a8a"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Классика</span></button>
+                <button type="button" role="menuitemradio" data-accent="black" title="Графит" aria-label="Графит" aria-checked="false" style="--swatch:#e4e4e7;--swatch-2:#a1a1aa;--swatch-3:#17171a"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Графит</span></button>
+                <button type="button" role="menuitemradio" data-accent="sky" title="Лёд" aria-label="Лёд" aria-checked="false" style="--swatch:#38bdf8;--swatch-2:#22d3ee;--swatch-3:#0c4a6e"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Лёд</span></button>
+                <button type="button" role="menuitemradio" data-accent="teal" title="Лес" aria-label="Лес" aria-checked="false" style="--swatch:#2dd4bf;--swatch-2:#5eead4;--swatch-3:#115e59"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Лес</span></button>
+                <button type="button" role="menuitemradio" data-accent="green" title="Терминал" aria-label="Терминал" aria-checked="false" style="--swatch:#4ade80;--swatch-2:#86efac;--swatch-3:#14532d"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Терминал</span></button>
+                <button type="button" role="menuitemradio" data-accent="amber" title="Пергамент" aria-label="Пергамент" aria-checked="false" style="--swatch:#fbbf24;--swatch-2:#fcd34d;--swatch-3:#78350f"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Пергамент</span></button>
+                <button type="button" role="menuitemradio" data-accent="orange" title="Закат" aria-label="Закат" aria-checked="false" style="--swatch:#fb923c;--swatch-2:#fdba74;--swatch-3:#7c2d12"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Закат</span></button>
+                <button type="button" role="menuitemradio" data-accent="red" title="Багровый" aria-label="Багровый" aria-checked="false" style="--swatch:#f87171;--swatch-2:#fca5a5;--swatch-3:#7f1d1d"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Багровый</span></button>
+                <button type="button" role="menuitemradio" data-accent="pink" title="Неон" aria-label="Неон" aria-checked="false" style="--swatch:#f472b6;--swatch-2:#f9a8d4;--swatch-3:#831843"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Неон</span></button>
+                <button type="button" role="menuitemradio" data-accent="violet" title="Полночь" aria-label="Полночь" aria-checked="false" style="--swatch:#a78bfa;--swatch-2:#c4b5fd;--swatch-3:#4c1d95"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Полночь</span></button>
+              </div>
+              <div class="theme-pane" id="themePaneNational" role="tabpanel" aria-labelledby="themeTabNational" data-theme-pane="national" hidden>
+                <button type="button" role="menuitemradio" data-accent="ru" title="Россия" aria-label="Россия" aria-checked="false" style="--swatch:#f2c14e;--swatch-2:#c22d45;--swatch-3:#2a0f14"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Россия</span></button>
+                <button type="button" role="menuitemradio" data-accent="jp" title="Япония" aria-label="Япония" aria-checked="false" style="--swatch:#ef6a4c;--swatch-2:#f2f2f2;--swatch-3:#1b2a44"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Япония</span></button>
+                <button type="button" role="menuitemradio" data-accent="cn" title="Китай" aria-label="Китай" aria-checked="false" style="--swatch:#e8b84a;--swatch-2:#d43c33;--swatch-3:#1a0b08"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Китай</span></button>
+                <button type="button" role="menuitemradio" data-accent="in" title="Индия" aria-label="Индия" aria-checked="false" style="--swatch:#ff9f1c;--swatch-2:#1b9e9a;--swatch-3:#2b1d3a"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Индия</span></button>
+                <button type="button" role="menuitemradio" data-accent="eg" title="Египет" aria-label="Египет" aria-checked="false" style="--swatch:#e3b453;--swatch-2:#2f6bb0;--swatch-3:#2a1d12"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Египет</span></button>
+                <button type="button" role="menuitemradio" data-accent="gr" title="Греция" aria-label="Греция" aria-checked="false" style="--swatch:#f5f8fc;--swatch-2:#1e76c9;--swatch-3:#0b2a4a"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Греция</span></button>
+                <button type="button" role="menuitemradio" data-accent="it" title="Италия" aria-label="Италия" aria-checked="false" style="--swatch:#f2c57c;--swatch-2:#a5462a;--swatch-3:#5e6b3c"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Италия</span></button>
+                <button type="button" role="menuitemradio" data-accent="fr" title="Франция" aria-label="Франция" aria-checked="false" style="--swatch:#e8d9a8;--swatch-2:#1f3a6e;--swatch-3:#b3242b"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Франция</span></button>
+                <button type="button" role="menuitemradio" data-accent="br" title="Бразилия" aria-label="Бразилия" aria-checked="false" style="--swatch:#f7d154;--swatch-2:#0e7a3f;--swatch-3:#1e76c9"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Бразилия</span></button>
+                <button type="button" role="menuitemradio" data-accent="mx" title="Мексика" aria-label="Мексика" aria-checked="false" style="--swatch:#ff7b54;--swatch-2:#ffd166;--swatch-3:#2ec4b6"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Мексика</span></button>
+              </div>
+              <div class="theme-pane" id="themePaneGraffiti" role="tabpanel" aria-labelledby="themeTabGraffiti" data-theme-pane="graffiti" hidden>
+                <button type="button" role="menuitemradio" data-accent="g1" title="Стрит-классика" aria-label="Стрит-классика" aria-checked="false" style="--swatch:#38f6ff;--swatch-2:#ff3ec8;--swatch-3:#101a24"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Стрит-классика</span></button>
+                <button type="button" role="menuitemradio" data-accent="g2" title="Неон-тег" aria-label="Неон-тег" aria-checked="false" style="--swatch:#b6ff3b;--swatch-2:#ff2ed1;--swatch-3:#120a1c"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Неон-тег</span></button>
+                <button type="button" role="menuitemradio" data-accent="g3" title="Кирпич" aria-label="Кирпич" aria-checked="false" style="--swatch:#ffd166;--swatch-2:#c8553d;--swatch-3:#2a140f"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Кирпич</span></button>
+                <button type="button" role="menuitemradio" data-accent="g4" title="Токсик" aria-label="Токсик" aria-checked="false" style="--swatch:#d4ff00;--swatch-2:#9dff00;--swatch-3:#101400"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Токсик</span></button>
+                <button type="button" role="menuitemradio" data-accent="g5" title="Розовый спрей" aria-label="Розовый спрей" aria-checked="false" style="--swatch:#ff8ad8;--swatch-2:#8fffe9;--swatch-3:#2a1030"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Розовый спрей</span></button>
+                <button type="button" role="menuitemradio" data-accent="g6" title="Хром" aria-label="Хром" aria-checked="false" style="--swatch:#dbeafe;--swatch-2:#ff9e3d;--swatch-3:#1a2430"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Хром</span></button>
+                <button type="button" role="menuitemradio" data-accent="g7" title="Хардкор" aria-label="Хардкор" aria-checked="false" style="--swatch:#ff4d4d;--swatch-2:#ffffff;--swatch-3:#0f0f0f"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Хардкор</span></button>
+                <button type="button" role="menuitemradio" data-accent="g8" title="Кобальт" aria-label="Кобальт" aria-checked="false" style="--swatch:#4da3ff;--swatch-2:#a5d8ff;--swatch-3:#0a1a33"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Кобальт</span></button>
+                <button type="button" role="menuitemradio" data-accent="g9" title="Мел" aria-label="Мел" aria-checked="false" style="--swatch:#f5f3e7;--swatch-2:#ffe066;--swatch-3:#14301e"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Мел</span></button>
+                <button type="button" role="menuitemradio" data-accent="g10" title="Спрей-закат" aria-label="Спрей-закат" aria-checked="false" style="--swatch:#ffb347;--swatch-2:#c084fc;--swatch-3:#2a1040"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-name">Спрей-закат</span></button>
+              </div>
+            </div>
+          </div>
           <button class="balance-pill" id="balancePill" type="button" title="Баланс DeepSeek API">
             <span class="balance-dot"></span>
             <span id="balanceText">Баланс: —</span>
@@ -96,7 +186,7 @@
                 <span class="half-hint">размышления, код и ответы модели</span>
               </div>
               <div class="half-scroll" id="messagesWrap">
-                <div class="messages half-list" id="messages"></div>
+                <div class="messages half-list dsh-column" id="messages"></div>
               </div>
             </section>
 
@@ -111,26 +201,82 @@
                 <span class="half-title">Ваши вопросы</span>
                 <span class="half-hint">ваши сообщения и вложения</span>
               </div>
+              <div class="user-pane-toolbar">
+                <div class="workspace-menu-wrap" id="workspaceMenuWrap">
+                  <button class="workspace-menu-btn" id="workspaceMenuBtn" type="button" title="Рабочая папка и задачи" aria-label="Рабочая папка и задачи" aria-expanded="false" aria-controls="workspaceMenu">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h4l2 2h6A2.5 2.5 0 0 1 20.5 9.5v7A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                  </button>
+                  <span class="workspace-menu-caption">Рабочая Папка</span>
+                  <div class="workspace-menu" id="workspaceMenu" role="region" aria-label="Рабочая папка и задачи" hidden>
+                    <div class="workspace-menu-section">
+                      <div class="workspace-menu-title">Рабочая папка</div>
+                      <div class="workspace-choose-row">
+                        <span class="workspace-path-hint" id="workspaceLocalPathHint" aria-label="Путь рабочей папки" title="Рабочая папка не выбрана">!</span>
+                        <button class="workspace-menu-choose" id="workspaceMenuChooseBtn" type="button">Выбрать папку локально</button>
+                      </div>
+                      <div class="workspace-choose-row">
+                        <span class="workspace-path-hint" id="workspaceCloudPathHint" aria-label="Путь облачного хранилища" title="Облачное хранилище не выбрано">!</span>
+                        <button class="workspace-menu-choose workspace-menu-cloud-btn" id="workspaceMenuCloudBtn" type="button">Выбрать облачное хранилище</button>
+                        <button class="workspace-help-btn" id="workspaceCloudHelpBtn" type="button" aria-label="Что такое облачное хранилище" aria-expanded="false" aria-controls="workspaceCloudInfo" title="Что такое облачное хранилище?">?</button>
+                      </div>
+                      <button class="workspace-menu-sync" id="workspaceMenuSyncBtn" type="button" hidden>
+                        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6M4 19v-4h4M20 5v4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span>Синхронизировать</span>
+                      </button>
+                    </div>
+                    <div class="workspace-menu-section">
+                      <div class="workspace-menu-title">Фоновые задачи <span class="workspace-menu-badge" id="workspaceMenuTaskCount" hidden></span></div>
+                      <div class="bg-tasks-list workspace-menu-list" id="workspaceMenuTasks"></div>
+                    </div>
+                    <div class="workspace-menu-section">
+                      <div class="workspace-menu-title">Computer Use <span class="workspace-cua-status" id="workspaceCuaStatus"></span></div>
+                      <div class="bg-tasks-list workspace-menu-list" id="workspaceCuaList"></div>
+                    </div>
+                  </div>
+                  <div class="workspace-cloud-info" id="workspaceCloudInfo" role="note" aria-label="Что такое облачное хранилище" hidden>
+                    <p><b>Облачное хранилище</b> — это папка на вашем облачном диске (OneDrive, Яндекс Диск, Google Диск, Dropbox и др.). Выберите папку внутри облачного диска — AI WorkStation создаст в ней хранилище «AI WorkStation Cloud».</p>
+                    <p>Каждое устройство, подключённое к этой папке, автоматически синхронизируется, пока приложение открыто: каждые полминуты в <code>devices</code> обновляется его собственный снимок, а снимки остальных устройств объединяются с локальными темами, оформлением и пресетами. Кнопка «Синхронизировать» запускает обмен сразу. Файлы рабочей папки в облако не копируются, кроме подпапки <code>AI Memory</code> — она нужна другим клиентам как общая память.</p>
+                    <p>Чтобы объединиться, подключите к той же облачной папке приложения на других устройствах (Windows, Linux, телефон) с поддержкой этой версии хранилища. Каждое устройство пишет только свой файл-снимок, поэтому общий файл не перезаписывается. Устройствам нужен интернет и работающий клиент облачного диска; без сети изменения останутся локально и догрузятся при следующей синхронизации. Если этот компьютер выключен, другие устройства продолжают работать со своими копиями и обменяются накопленным, когда он включится.</p>
+                    <p class="workspace-cloud-warning"><b>Важно:</b> в облачном хранилище сохраняются личные данные — переписка, вложения, результаты работы агента, настройки оформления, пресеты и общая память. Они доступны всем, у кого есть доступ к вашему облачному диску; не храните там пароли, ключи API и другие секреты (API-ключ приложения и ключи слияния в облако не копируются). Удаление темы или сообщения на одном устройстве не удаляет его в облаке и на других устройствах.</p>
+                  </div>
+                </div>
+                <div class="bg-tasks-wrap">
+                  <button class="bg-tasks-pill" id="bgTasksPill" type="button" title="Фоновые задачи" aria-label="Фоновые задачи" aria-expanded="false" aria-controls="bgTasksPopover">
+                    <svg class="bg-tasks-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m5 7 5 5-5 5M12 17h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="bg-tasks-label">Фоновые задачи</span>
+                    <span class="bg-tasks-count" id="bgTasksCount" hidden>0</span>
+                    <span class="bg-tasks-glow" aria-hidden="true"><span></span></span>
+                  </button>
+                  <div class="bg-tasks-popover" id="bgTasksPopover" role="region" aria-label="Фоновые задачи" hidden>
+                    <div class="bg-tasks-popover-title">Фоновые задачи</div>
+                    <div class="bg-tasks-list" id="bgTasksList"></div>
+                  </div>
+                </div>
+              </div>
               <div class="half-scroll" id="userScroll">
                 <div class="messages half-list" id="userMessages"></div>
               </div>
             </section>
           </div>
+          <div class="dsh-approval-host" id="approvalHost" hidden></div>
 
           <div class="composer-area">
             <div class="attachments" id="attachments" hidden></div>
-            <div class="composer" id="composerBox">
-              <button class="attach-btn" id="attachBtn" type="button" title="Прикрепить изображение" aria-label="Прикрепить изображение">
-                <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.8 1.8 0 0 1-2.5-2.5l7.8-7.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
-              <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
-              <textarea id="input" rows="1" placeholder="Напишите сообщение…" aria-label="Сообщение"></textarea>
-              <button class="send-btn" id="sendBtn" type="button" title="Отправить (Enter)" aria-label="Отправить">
-                <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4.5 12 20 4.5 15 20l-3.2-6.3L4.5 12Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
-              </button>
-              <button class="stop-btn" id="stopBtn" type="button" title="Остановить ответ" aria-label="Остановить ответ" hidden>
-                <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.4" fill="currentColor"/></svg>
-              </button>
+            <div class="composer-row" id="composerRow">
+              <div class="composer" id="composerBox">
+                <button class="attach-btn" id="attachBtn" type="button" title="Прикрепить изображение" aria-label="Прикрепить изображение">
+                  <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.8 1.8 0 0 1-2.5-2.5l7.8-7.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+                <textarea id="input" rows="1" placeholder="Напишите сообщение…" aria-label="Сообщение"></textarea>
+                <button class="send-btn" id="sendBtn" type="button" title="Отправить (Enter)" aria-label="Отправить">
+                  <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4.5 12 20 4.5 15 20l-3.2-6.3L4.5 12Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+                </button>
+                <button class="stop-btn" id="stopBtn" type="button" title="Остановить ответ" aria-label="Остановить ответ" hidden>
+                  <span class="stop-btn-text">СТОП</span>
+                  <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.4" fill="currentColor"/></svg>
+                </button>
+              </div>
             </div>
             <div class="composer-foot">
               <span>Enter — отправить · Shift+Enter — новая строка</span>
@@ -140,6 +286,10 @@
         </section>
 
         <aside class="widgets" id="widgetsPanel" aria-label="Виджеты">
+          <div class="half-head widgets-head">
+            <span class="half-title">ВИДЖЕТЫ</span>
+            <span class="half-hint">можно сворачивать и менять местами</span>
+          </div>
           <section class="widget-card finance-card" id="financeCard" data-widget-id="finance">
             <div class="widget-head">
               <span class="widget-title">Баланс и расходы</span>
@@ -151,16 +301,16 @@
               <div class="finance-balance" id="financeBalance">—</div>
               <div class="finance-rate" id="financeRate">Курс CNY → RUB загружается…</div>
               <div class="finance-spend">
-                <div class="finance-spend-item" title="Расход за последние 24 часа">
-                  <span class="finance-period">За сутки</span>
+                <div class="finance-spend-item" title="Расход с начала сегодняшнего дня">
+                  <span class="finance-period">Сегодня</span>
                   <strong class="finance-amount" id="spendDay">—</strong>
                 </div>
-                <div class="finance-spend-item" title="Расход за последние 7 дней">
-                  <span class="finance-period">За неделю</span>
+                <div class="finance-spend-item" title="Расход с начала недели (с понедельника)">
+                  <span class="finance-period">На неделе</span>
                   <strong class="finance-amount" id="spendWeek">—</strong>
                 </div>
-                <div class="finance-spend-item" title="Расход за последние 30 дней">
-                  <span class="finance-period">За месяц</span>
+                <div class="finance-spend-item" title="Расход с начала месяца (с 1-го числа)">
+                  <span class="finance-period">В месяце</span>
                   <strong class="finance-amount" id="spendMonth">—</strong>
                 </div>
               </div>
@@ -246,19 +396,57 @@
     </main>
   </div>
 
+  <aside class="terminal-panel" id="terminalPanel" aria-label="Постоянные терминалы" hidden>
+    <div class="terminal-head">
+      <div class="terminal-title">
+        Терминалы
+        <span class="terminal-count" id="terminalCount">0</span>
+      </div>
+      <div class="terminal-head-actions">
+        <button class="btn ghost small" id="terminalNewBtn" type="button">+ Новый терминал</button>
+        <button class="icon-btn terminal-close" id="terminalCloseBtn" type="button" title="Закрыть терминалы" aria-label="Закрыть терминалы">✕</button>
+      </div>
+    </div>
+    <div class="terminal-tabs" id="terminalTabs" role="tablist" aria-label="Терминалы"></div>
+    <div class="terminal-body">
+      <div class="terminal-meta" id="terminalMeta">Нет открытых терминалов</div>
+      <pre class="terminal-output" id="terminalOutput" aria-live="polite"></pre>
+      <form class="terminal-form" id="terminalForm" autocomplete="off">
+        <span class="terminal-prompt" aria-hidden="true">›</span>
+        <input class="input terminal-input" id="terminalInput" type="text" placeholder="Команда для активного терминала…" autocomplete="off" spellcheck="false" disabled>
+        <button class="btn primary small" id="terminalSendBtn" type="submit" disabled>Отправить</button>
+      </form>
+      <div class="terminal-actions">
+        <span class="terminal-hint">Терминалы работают, пока открыто приложение.</span>
+        <button class="btn ghost small" id="terminalStopBtn" type="button" disabled>Остановить</button>
+        <button class="btn ghost small" id="terminalRemoveBtn" type="button" hidden>Удалить</button>
+      </div>
+    </div>
+  </aside>
+
   <!-- Настройки -->
   <div class="modal-backdrop" id="settingsModal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="modal-head">
         <div>
           <h2 id="settingsTitle">Настройки</h2>
-          <p>Подключение к ИИ, виджеты и оформление</p>
+          <p>Подключение, агент, пресеты и оформление</p>
         </div>
         <button class="icon-btn" id="settingsClose" type="button" title="Закрыть" aria-label="Закрыть">✕</button>
       </div>
-      <div class="modal-body">
+      <div class="settings-tabs" id="settingsTabs" role="tablist" aria-label="Разделы настроек">
+        <button class="settings-tab active" id="settingsTabConnection" type="button" role="tab" aria-selected="true" aria-controls="settingsPaneConnection" data-settings-tab="connection">Подключение</button>
+        <button class="settings-tab" id="settingsTabAgent" type="button" role="tab" aria-selected="false" aria-controls="settingsPaneAgent" data-settings-tab="agent" tabindex="-1">Агент</button>
+        <button class="settings-tab" id="settingsTabPresets" type="button" role="tab" aria-selected="false" aria-controls="settingsPanePresets" data-settings-tab="presets" tabindex="-1">Пресеты агента</button>
+        <button class="settings-tab" id="settingsTabInterface" type="button" role="tab" aria-selected="false" aria-controls="settingsPaneInterface" data-settings-tab="interface" tabindex="-1">Интерфейс</button>
+        <button class="settings-tab" id="settingsTabVpn" type="button" role="tab" aria-selected="false" aria-controls="settingsPaneVpn" data-settings-tab="vpn" tabindex="-1">VPN</button>
+        <button class="settings-tab" id="settingsTabTeam" type="button" role="tab" aria-selected="false" aria-controls="settingsPaneTeam" data-settings-tab="team" tabindex="-1">Обучение</button>
+        <button class="settings-tab" id="settingsTabAbout" type="button" role="tab" aria-selected="false" aria-controls="settingsPaneAbout" data-settings-tab="about" tabindex="-1">О программе</button>
+      </div>
+      <div class="modal-body settings-body">
+        <div class="settings-pane" id="settingsPaneConnection" data-settings-pane="connection" role="tabpanel" aria-labelledby="settingsTabConnection">
         <section class="settings-section">
-          <h3>Подключение</h3>
+          <h3>Провайдер и API-ключ</h3>
           <div class="form-grid two-col">
             <label class="field">
               <span>Провайдер</span>
@@ -276,6 +464,7 @@
               </div>
             </label>
           </div>
+          <div class="field-hint">Провайдер определяет, куда приложение обращается за ответами, а модель — какой именно моделью отвечать. У DeepSeek API подставлен официальный адрес и готовая модель; «OpenAI-совместимый API» — для своих серверов и прокси, тогда укажите свой базовый адрес и имя модели. Кнопка «Список» запрашивает доступные модели у провайдера по сохранённому ключу.</div>
           <label class="field">
             <span>Базовый URL API</span>
             <input id="setBaseUrl" class="input" type="url" placeholder="https://api.deepseek.com" autocomplete="off">
@@ -293,18 +482,20 @@
             <span class="test-status" id="testStatus"></span>
           </div>
           <div class="field-hint">
-            Ключ, введённый здесь, сохраняется только на этом компьютере — в файле <code>data\config.json</code> рядом с программой (в открытом виде). Ключ из DeepSeek Harness или переменной окружения не копируется. Для DeepSeek:
+            Ключ, введённый здесь, сохраняется только на этом компьютере — в файле <code>data\config.json</code> рядом с программой (в открытом виде). Ключ из DeepSeek Harness или переменной окружения в этот файл не копируется: приложение берёт его оттуда на лету, пока он там есть. Для DeepSeek:
             <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com</a>.
-            Если ключ уже есть в DeepSeek Harness, приложение само подхватит его — вводить его заново не нужно.
+            Если ключ уже есть в DeepSeek Harness или в переменной окружения, приложение подхватит его само — вводить заново не нужно.
           </div>
         </section>
+        </div>
 
+        <div class="settings-pane" id="settingsPaneInterface" data-settings-pane="interface" role="tabpanel" aria-labelledby="settingsTabInterface" hidden>
         <section class="settings-section">
           <h3>Виджеты и оформление</h3>
           <div class="form-grid two-col">
             <label class="field">
               <span>Город для погоды</span>
-              <input id="setCity" class="input" type="text" maxlength="80" placeholder="Москва" autocomplete="off">
+              <input id="setCity" class="input" type="text" maxlength="80" placeholder="Например, Москва" autocomplete="off">
             </label>
             <label class="field">
               <span>Размер текста чата</span>
@@ -334,10 +525,6 @@
               </select>
             </label>
           </div>
-          <label class="field">
-            <span>Системный промпт <em>(необязательно)</em></span>
-            <textarea id="setSystemPrompt" class="input textarea" rows="3" maxlength="6000" placeholder="Например: отвечай кратко и по-русски. Оставьте пустым для стандартного поведения."></textarea>
-          </label>
         </section>
 
         <section class="settings-section">
@@ -351,7 +538,121 @@
             <div class="field-hint">Кнопка с фотоаппаратом сохраняет PNG в эту папку. Если оставить поле пустым или папка недоступна, используется стандартная папка «Изображения». В обычном браузере скриншоты недоступны.</div>
           </label>
         </section>
+        </div>
 
+        <div class="settings-pane" id="settingsPaneAgent" data-settings-pane="agent" role="tabpanel" aria-labelledby="settingsTabAgent" hidden>
+        <p class="settings-pane-hint">Инструменты и дополнительные инструкции агента задаёт выбранный пресет. <button class="link-btn" type="button" data-settings-tab="presets">Перейти к пресетам агента</button></p>
+        <section class="settings-section">
+          <h3>Инструкции модели</h3>
+          <label class="field">
+            <span>Системный промпт <em>(необязательно)</em></span>
+            <textarea id="setSystemPrompt" class="input textarea" rows="4" maxlength="6000" placeholder="Например: отвечай кратко и по-русски. Оставьте пустым для стандартного поведения."></textarea>
+            <div class="field-hint">Действует во всех диалогах. Дополнительные инструкции выбранного пресета агента добавляются к нему.</div>
+          </label>
+        </section>
+        <section class="settings-section">
+          <h3>Рабочая папка и подтверждения</h3>
+          <label class="field">
+            <span>Рабочая папка агента</span>
+            <div class="input-with-btn">
+              <input id="setAgentWorkspace" class="input" type="text" placeholder="data\agent-workspace" autocomplete="off" spellcheck="false">
+              <button class="btn ghost small" id="agentWorkspaceBrowseBtn" type="button" title="Выбрать рабочую папку агента">Обзор…</button>
+            </div>
+            <div class="field-hint">Агент сможет читать, искать и изменять файлы только внутри этой папки. Пустое поле — папка <code>data\agent-workspace</code>. Команды PowerShell запускаются в этой папке с правами вашей учётной записи, поэтому подтверждайте только понятные действия.</div>
+          </label>
+          <label class="field">
+            <span>Подтверждение изменений и команд</span>
+            <select id="setAgentApproval" class="input">
+              <option value="ask">Спрашивать перед записью, правкой и командами</option>
+              <option value="auto">Выполнять автоматически</option>
+            </select>
+            <div class="field-hint">Чтение и поиск файлов, поиск в интернете и загрузка публичных веб-страниц выполняются без подтверждения. В режиме «Спрашивать» перед сохранением, правкой или командой PowerShell в чате появится кнопка «Разрешить / Отклонить».</div>
+          </label>
+          <label class="field">
+            <span>Автопроверка действий моделью <em>(экспериментально)</em></span>
+            <select id="setAgentAutoReview" class="input">
+              <option value="off">Выключена</option>
+              <option value="on">Включена</option>
+            </select>
+            <div class="field-hint">Перед записью, правкой, командой PowerShell и Computer Use отдельный запрос к модели проверяет действие на соответствие вашей задаче. Разрешённые действия выполняются без карточки подтверждения, отклонённые — всё равно запрашивают ваше решение. Автопроверка тратит дополнительные токены, может ошибаться; при её сбое действие запрашивает подтверждение как обычно.</div>
+          </label>
+          <label class="field">
+            <span>Автопродолжать прерванные задачи после перезапуска</span>
+            <select id="setAgentAutoResume" class="input">
+              <option value="on">Включено</option>
+              <option value="off">Выключено</option>
+            </select>
+            <div class="field-hint">Если приложение закрылось или было перезапущено во время работы агента, при следующем запуске незавершённый ход продолжится автоматически. Для этого нужен API-ключ; продолжение расходует токены. Запросы подтверждения фоновой задачи появляются в окне отдельной плашкой.</div>
+          </label>
+        </section>
+        <section class="settings-section">
+          <h3>GitHub и Computer Use</h3>
+          <label class="field">
+            <span>GitHub-аккаунт <em>(необязательно)</em></span>
+            <input id="setGithubUser" class="input" type="text" maxlength="120" placeholder="например, username" autocomplete="off" spellcheck="false">
+            <div class="field-hint">Агент будет знать ваш логин и сможет проверять ваши репозитории, issues и PR. Можно ввести ник или вставить ссылку на профиль GitHub.</div>
+          </label>
+          <label class="field">
+            <span>DeepSeek Harness для Computer Use <em>(необязательно)</em></span>
+            <input id="setDshPath" class="input" type="text" maxlength="1000" placeholder="Автоопределение" autocomplete="off" spellcheck="false">
+            <div class="field-hint">Путь к <code>DeepSeek Harness.exe</code>. Через него AI WorkStation подключает настоящий Computer Use (CUA) как инструменты агента. Если поле пустое, приложение попробует найти DeepSeek Harness само.</div>
+          </label>
+        </section>
+        </div>
+
+        <div class="settings-pane" id="settingsPanePresets" data-settings-pane="presets" role="tabpanel" aria-labelledby="settingsTabPresets" hidden>
+          <div class="preset-toolbar">
+            <div>
+              <h3>Пресеты агента</h3>
+              <p class="preset-intro">Пресет задаёт инструменты агента и дополнительные инструкции. Нажмите на карточку, чтобы сделать режим режимом по умолчанию для следующих задач. Изменения пресетов применяются сразу.</p>
+            </div>
+            <button class="btn primary small" id="presetCreateBtn" type="button">+ Новый пресет</button>
+          </div>
+          <div class="preset-status" id="presetStatus" role="status" hidden></div>
+          <div class="preset-editor" id="presetEditor" hidden>
+            <div class="preset-editor-head">
+              <h3 id="presetEditorTitle">Новый пресет</h3>
+              <button class="icon-btn" id="presetEditorCloseBtn" type="button" title="Закрыть редактор" aria-label="Закрыть редактор">✕</button>
+            </div>
+            <div class="form-grid two-col">
+              <label class="field">
+                <span>Название</span>
+                <input id="presetName" class="input" type="text" maxlength="60" placeholder="Например, Ревью кода" autocomplete="off">
+              </label>
+              <label class="field">
+                <span>Короткое описание</span>
+                <input id="presetDescription" class="input" type="text" maxlength="400" placeholder="Для чего этот режим" autocomplete="off">
+              </label>
+            </div>
+            <label class="field">
+              <span>Дополнительные инструкции <em>(необязательно)</em></span>
+              <textarea id="presetInstructions" class="input textarea" rows="4" maxlength="8000" placeholder="Например: проверяй код, ищи ошибки и пробелы в тестах; перед изменениями спрашивай."></textarea>
+            </label>
+            <div class="preset-tools-head">
+              <span>Инструменты агента</span>
+              <span class="field-hint">Если не выбрать ни одного, агент будет отвечать только текстом.</span>
+            </div>
+            <div class="preset-tools" id="presetTools"></div>
+            <div class="preset-editor-foot">
+              <button class="btn danger ghost small" id="presetEditorDeleteBtn" type="button" hidden>Удалить пресет</button>
+              <div class="preset-editor-actions">
+                <button class="btn ghost small" id="presetEditorCancelBtn" type="button">Отмена</button>
+                <button class="btn primary small" id="presetEditorSaveBtn" type="button">Сохранить пресет</button>
+              </div>
+            </div>
+          </div>
+          <div class="preset-group">
+            <h4>Встроенные</h4>
+            <div class="preset-cards" id="presetBuiltinList"></div>
+          </div>
+          <div class="preset-group">
+            <h4>Пользовательские</h4>
+            <div class="preset-cards" id="presetCustomList"></div>
+            <div class="preset-empty" id="presetCustomEmpty" hidden>Пока нет своих пресетов. Создайте режим под свою задачу — например, «Ревью кода» или «Только текст».</div>
+          </div>
+        </div>
+
+        <div class="settings-pane" id="settingsPaneVpn" data-settings-pane="vpn" role="tabpanel" aria-labelledby="settingsTabVpn" hidden>
         <section class="settings-section">
           <h3>WorkSvpn (встроенный VPN)</h3>
           <label class="field">
@@ -359,17 +660,52 @@
             <textarea id="setVpnApps" class="input textarea" rows="4" maxlength="8000" spellcheck="false" placeholder="C:\Program Files\...\app.exe"></textarea>
           </label>
           <label class="field">
-            <span>Аргументы ядра ByeDPI <em>(для опытных пользователей)</em></span>
+            <span>Аргументы WorkSVPN <em>(для опытных пользователей)</em></span>
             <input id="setVpnArgs" class="input" type="text" maxlength="1500" autocomplete="off" spellcheck="false">
           </label>
           <div class="field-hint">Полные пути к .exe (по одному в строке) или имена процессов, трафик которых перенаправляется через SOCKS5 WorkSvpn. Изменения применяются сразу: если VPN включён, он будет перезапущен. Неподдерживаемый флаг <code>-S</code> удаляется автоматически; настройки VPN хранятся в папке <code>WorkSvpn</code>.</div>
         </section>
+        </div>
 
+        <div class="settings-pane" id="settingsPaneTeam" data-settings-pane="team" role="tabpanel" aria-labelledby="settingsTabTeam" hidden>
+        <section class="settings-section">
+          <h3>Совместное обучение структуре работы</h3>
+          <label class="field">
+            <span>Режим совместного обучения структуре работы</span>
+            <select id="setTeamLearning" class="input">
+              <option value="on">Включён — обмениваться структурами с другими устройствами</option>
+              <option value="off">Выключен</option>
+            </select>
+            <div class="field-hint">Когда режим включён, AI WorkStation отправляет свой файл <code>Aiw_work_structure.md</code> в облачную папку <code>AI Team</code>, забирает оттуда файлы структур работы других устройств с подключённым совместным обучением (например, <code>Aiwm_work_structure.md</code> или <code>Mint_work_structure.md</code>, а также любые другие <code>&lt;имя&gt;_work_structure.md</code>) и пересобирает сводку <code>TEAM.md</code> — по ней агенты учатся друг у друга. Выключите, если не хотите делиться описанием своей работы и рабочими папками с другими устройствами: обмен остановится, локальные файлы останутся на месте.</div>
+          </label>
+          <label class="field">
+            <span>Облачное хранилище для обмена <em>(необязательно)</em></span>
+            <div class="input-with-btn">
+              <input id="setTeamCloudPath" class="input" type="text" placeholder="по умолчанию — основное облачное хранилище" autocomplete="off" spellcheck="false">
+              <button class="btn ghost small" id="teamCloudBrowseBtn" type="button" title="Выбрать папку облачного хранилища">Обзор…</button>
+            </div>
+            <div class="field-hint">Папка, внутри которой лежит <code>AI Team</code>. Если оставить поле пустым или папка недоступна, используется основное облачное хранилище из меню «Рабочая папка» (пункт «Выбрать облачное хранилище»). Файлы структуры — описание работы агента, без переписки и без API-ключей.</div>
+          </label>
+        </section>
+        <section class="settings-section">
+          <h3>Совместное обучение работе с памятью</h3>
+          <label class="field">
+            <span>Режим совместного обучения работе с памятью</span>
+            <select id="setMemoryLearning" class="input">
+              <option value="on">Включён — обмениваться файлами о работе с памятью</option>
+              <option value="off">Выключен</option>
+            </select>
+            <div class="field-hint">Когда режим включён, AI WorkStation отправляет свой файл <code>Aiw_memory_structure.md</code> в облачную папку <code>AI Team</code> (та же, что и для структур работы), забирает оттуда файлы о работе с памятью других устройств с подключённым совместным обучением (например, <code>Aiwm_memory_structure.md</code> или <code>Mint_memory_structure.md</code>, а также любые другие <code>&lt;имя&gt;_memory_structure.md</code>) и пересобирает сводку <code>MEMORY_TEAM.md</code> — по ней агенты учатся, как работать с памятью и оптимизировать её. Файлы — описание того, как агент читает и пишет память, без переписки и без API-ключей. Выключите, если не хотите делиться этим: обмен файлами о работе с памятью остановится, локальные файлы останутся на месте.</div>
+          </label>
+        </section>
+        </div>
+
+        <div class="settings-pane" id="settingsPaneAbout" data-settings-pane="about" role="tabpanel" aria-labelledby="settingsTabAbout" hidden>
         <section class="settings-section about-section">
           <h3>О программе</h3>
           <div class="about-row">
             <div class="about-text">
-              <strong>AI WorkStation для Windows · версия 0.0.1b</strong>
+              <strong>AI WorkStation для Windows · версия 1.0.1a</strong>
               <p>Настольное приложение с собственным окном (WebView2). Работает напрямую с DeepSeek API и совместимыми сервисами, без установки Python, Node.js и OpenCode — портативный Python уже в комплекте.</p>
               <p>Автор идеи и оригинального проекта — Adam Noue (<a href="https://github.com/ADaMNoue/ai-workstation-windows" target="_blank" rel="noopener">ADaMNoue</a>).</p>
               <p><a href="https://www.donationalerts.com/r/adamnoue" target="_blank" rel="noopener">Поддержать проект (DonationAlerts)</a></p>
@@ -382,10 +718,111 @@
             <button class="btn danger ghost" id="shutdownBtn" type="button" title="Остановить локальный сервер AI WorkStation">Завершить работу приложения</button>
           </div>
         </section>
+        </div>
       </div>
       <div class="modal-foot">
         <button class="btn ghost" id="settingsCancelBtn" type="button">Отмена</button>
         <button class="btn primary" id="saveSettingsBtn" type="button">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Слияние устройств -->
+  <div class="modal-backdrop" id="mergeModal" hidden>
+    <div class="modal merge-modal" role="dialog" aria-modal="true" aria-labelledby="mergeTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="mergeTitle">Слияние устройств</h2>
+          <p>Объедините историю диалогов, тему оформления и пресеты агента</p>
+        </div>
+        <button class="icon-btn" id="mergeClose" type="button" title="Закрыть" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="merge-status" id="mergeStatusBox" data-state="idle">
+          <span class="merge-status-dot" aria-hidden="true"></span>
+          <span id="mergeStatusText">Проверяю состояние…</span>
+        </div>
+        <div class="merge-activity" id="mergeActivityText"></div>
+
+        <section class="merge-section">
+          <h3>Это устройство</h3>
+          <div class="merge-actions">
+            <button class="btn" id="mergeCreateKeyBtn" type="button">Создать уникальный ключ</button>
+            <button class="btn" id="mergeCreateAddressBtn" type="button">Создать уникальный адрес</button>
+          </div>
+          <label class="field">
+            <span>Ключ этого устройства</span>
+            <div class="input-with-btn">
+              <input id="mergeOwnKey" class="input merge-code" type="text" readonly placeholder="Нажмите «Создать уникальный ключ»" autocomplete="off" spellcheck="false">
+              <button class="btn ghost small" id="mergeCopyKeyBtn" type="button">Копировать</button>
+            </div>
+          </label>
+          <label class="field">
+            <span>Адрес этого устройства</span>
+            <div class="input-with-btn">
+              <input id="mergeOwnAddress" class="input merge-code" type="text" readonly placeholder="Нажмите «Создать уникальный адрес»" autocomplete="off" spellcheck="false">
+              <button class="btn ghost small" id="mergeCopyAddressBtn" type="button">Копировать</button>
+            </div>
+          </label>
+          <div class="field-hint" id="mergeAddressHint"></div>
+        </section>
+
+        <section class="merge-section">
+          <h3>Подключиться к другому устройству</h3>
+          <label class="field">
+            <span>Ключ устройства</span>
+            <input id="mergeKeyInput" class="input merge-code" type="text" placeholder="AIW-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>Адрес устройства</span>
+            <input id="mergeAddressInput" class="input merge-code" type="text" placeholder="http://192.168.0.10:8757" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="merge-connect-row">
+            <button class="btn primary" id="mergeConnectBtn" type="button">Слить и объединить</button>
+            <span class="field-hint merge-peer-hint" id="mergePeerHint"></span>
+          </div>
+        </section>
+
+        <div class="merge-note">
+          <strong>Как это работает.</strong> На одном устройстве нажмите «Создать уникальный ключ» и «Создать уникальный адрес», затем введите эти ключ и адрес на остальных устройствах. Устройства должны быть в одной локальной сети или в одной VPN. После подключения история, выбранная тема оформления и пользовательские пресеты агента синхронизируются автоматически, пока приложение открыто; удаления не переносятся. API-ключи, пароли, рабочая папка и другие локальные пути не передаются — ключ API нужно один раз указать на каждом устройстве.
+        </div>
+        <div class="merge-warning">
+          Ключ даёт доступ к вашей истории и агенту, поэтому передавайте его только своим устройствам. Для связи через интернет нужна общая VPN (например, Tailscale или WireGuard): без неё адрес работает только в локальной сети. При первом создании адреса Windows может запросить доступ брандмауэра — разрешите его для частных сетей. Другие устройства (мобильные, Linux) смогут присоединиться, когда у них появится клиент с поддержкой слияния AI WorkStation.
+        </div>
+      </div>
+      <div class="modal-foot merge-foot">
+        <button class="btn ghost" id="mergeDisconnectBtn" type="button" hidden>Отключить синхронизацию</button>
+        <span class="merge-foot-note" id="mergeFootNote"></span>
+        <button class="btn ghost" id="mergeDoneBtn" type="button">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Плагины -->
+  <div class="modal-backdrop" id="pluginsModal" hidden>
+    <div class="modal plugins-modal" role="dialog" aria-modal="true" aria-labelledby="pluginsTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="pluginsTitle">Плагины</h2>
+          <p>Устанавливайте, включайте и отключайте плагины AI WorkStation</p>
+        </div>
+        <button class="icon-btn" id="pluginsClose" type="button" title="Закрыть" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="plugins-toolbar">
+        <div class="plugins-tabs" role="tablist" aria-label="Разделы плагинов">
+          <button class="plugin-tab active" id="pluginsInstalledTab" type="button" role="tab" aria-selected="true" aria-controls="pluginsInstalledPane" data-plugins-tab="installed">Установленные <span class="tab-count" id="pluginsInstalledCount">0</span></button>
+          <button class="plugin-tab" id="pluginsCatalogTab" type="button" role="tab" aria-selected="false" aria-controls="pluginsCatalogPane" data-plugins-tab="catalog">Каталог <span class="tab-count" id="pluginsCatalogCount">0</span></button>
+        </div>
+        <button class="btn ghost small" id="pluginsInstallZipBtn" type="button" title="Установить плагин из ZIP-архива">Установить из ZIP…</button>
+        <input type="file" id="pluginsZipInput" accept=".zip,application/zip" hidden>
+      </div>
+      <div class="modal-body plugins-body">
+        <div class="plugins-pane" id="pluginsInstalledPane" role="tabpanel" aria-labelledby="pluginsInstalledTab"></div>
+        <div class="plugins-pane" id="pluginsCatalogPane" role="tabpanel" aria-labelledby="pluginsCatalogTab" hidden></div>
+      </div>
+      <div class="modal-foot plugins-foot">
+        <span class="plugins-hint">Плагины — это локальные JS-расширения интерфейса. Устанавливайте только те, которым доверяете.</span>
+        <button class="btn ghost" id="pluginsDoneBtn" type="button">Готово</button>
       </div>
     </div>
   </div>
@@ -451,7 +888,37 @@
     </div>
   </div>
 
+  <!-- Подтверждение переноса данных при смене папки -->
+  <div class="modal-backdrop" id="moveDataModal" hidden>
+    <div class="modal move-data-modal" role="dialog" aria-modal="true" aria-labelledby="moveDataTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="moveDataTitle">Перенести данные в новую папку?</h2>
+          <p id="moveDataNote"></p>
+        </div>
+      </div>
+      <div class="modal-foot move-data-foot">
+        <button class="btn primary" id="moveDataYesBtn" type="button">Да</button>
+        <button class="btn ghost" id="moveDataNoBtn" type="button">Нет</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="remote-approval" id="remoteApproval" role="alertdialog" aria-modal="false" aria-labelledby="remoteApprovalTitle" hidden>
+    <div class="remote-approval-title" id="remoteApprovalTitle">Фоновая задача просит разрешение</div>
+    <div class="remote-approval-text" id="remoteApprovalText"></div>
+    <div class="remote-approval-actions">
+      <button class="btn primary small" id="remoteApprovalAllow" type="button">Разрешить</button>
+      <button class="btn ghost small" id="remoteApprovalDeny" type="button">Отклонить</button>
+    </div>
+  </div>
+  <div class="remote-task-bar" id="remoteTaskBar" hidden>
+    <span class="remote-task-dot" aria-hidden="true"></span>
+    <span class="remote-task-text" id="remoteTaskText"></span>
+    <button class="btn ghost small" id="remoteTaskStopBtn" type="button">Остановить</button>
+  </div>
+  <script src="/i18n.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

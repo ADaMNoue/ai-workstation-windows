@@ -1,0 +1,10 @@
+{
+  "id": "composer-counter",
+  "name": "Счётчик символов",
+  "version": "1.0.0",
+  "description": "Показывает число символов и слов в поле ввода сообщения.",
+  "author": "AI WorkStation",
+  "icon": "🔢",
+  "entry": "main.js",
+  "order": 10
+}
